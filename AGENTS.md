@@ -31,7 +31,172 @@ Before implementation, establish:
 
 Do not assume that an application is a greenfield Laravel installation. Preserve existing application conventions unless there is a concrete reason to change them.
 
-## 2. Installation and package configuration
+## 2. Vanilla Laravel installation: implementation sequence
+
+The following is a practical starting sequence for a new Laravel application using the package's conventional web integration. It is a baseline, not a requirement to use every package default. Adapt it to the Laravel version and the application's actual needs.
+
+### Step 1 — Check prerequisites and install the package
+
+Confirm that the PHP version and extensions meet the package's Composer requirements. The current repository `composer.json` declares PHP `^8.1` and requires the `gmp` extension; it also declares Illuminate component constraints for Laravel 10 through 13. Check the metadata for the exact package release being installed.
+
+Install the package:
+
+```sh
+composer require ellaisys/aws-cognito
+```
+
+Laravel package auto-discovery registers the package service provider for supported Laravel versions. Do not manually register the provider unless the Laravel version or installation requires it. The package's documented legacy manual-registration instructions apply to Laravel versions before package auto-discovery.
+
+### Step 2 — Configure AWS Cognito
+
+Create or identify an AWS Cognito User Pool and an App Client for the Laravel application. Configure sign-in attributes, verification, self-registration, authentication flows, callback/sign-out URLs, OAuth scopes, MFA, and passkeys according to the workflows the application intends to use.
+
+The package's [COGNITOCONFIG.md](docs/COGNITOCONFIG.md) describes the AWS setup and the settings expected by its documented flows. Do not enable every authentication flow by default; select only those required by the application.
+
+Configure the AWS identity used by the package with appropriately scoped permissions. Follow least privilege and the organisation's credential-management policy; do not copy broad example IAM permissions into production without reviewing them.
+
+### Step 3 — Configure the Laravel environment
+
+Add the required AWS and Cognito values to the application's `.env` file. The configuration guide documents these names:
+
+```env
+AWS_ACCESS_KEY_ID=your-access-key-id
+AWS_SECRET_ACCESS_KEY=your-secret-access-key
+AWS_DEFAULT_REGION=your-aws-region
+
+AWS_COGNITO_CLIENT_ID=your-app-client-id
+AWS_COGNITO_CLIENT_SECRET=your-app-client-secret
+AWS_COGNITO_USER_POOL_ID=your-user-pool-id
+AWS_COGNITO_REGION=your-cognito-region
+AWS_COGNITO_VERSION=latest
+```
+
+Some values are optional and have defaults in the package configuration. If the App Client has no client secret, review the documented `AWS_COGNITO_CLIENT_SECRET_ALLOW=false` setting.
+
+Before using or changing an environment key, check the installed release's `config/cognito.php` and documentation. In particular, verify the exact User Pool ID key expected by that release rather than resolving any naming differences by guesswork. Keep secrets out of source control.
+
+### Step 4 — Run the package installation command when appropriate
+
+The package provides an Artisan command to guide initial Cognito configuration:
+
+```sh
+php artisan cognito:install
+```
+
+Review `php artisan cognito:install --help` first. The command can configure supported User Pool and App Client settings and synchronize configuration values with the application's `.env` file. It may also create a default Cognito group.
+
+This command can interact with and modify AWS resources. Understand the prompts and target account/User Pool before proceeding, especially outside development. It is also possible to configure an existing User Pool and App Client manually using the documented environment and package configuration.
+
+### Step 5 — Review and run database migrations
+
+Ensure the Laravel database connection is configured, then run:
+
+```sh
+php artisan migrate
+```
+
+The package service provider registers its migrations. The package documentation describes a Cognito subject column (by default, `sub`) on the local `users` table. Inspect the actual migrations and existing schema first so that you do not add duplicate columns or migrations.
+
+If the application intentionally uses `AwsCognito::ignoreMigrations()`, it must provide the required schema itself. See [README_CONFIG.md](docs/README_CONFIG.md) for the documented migration and subject-column details.
+
+### Step 6 — Configure the User model
+
+For the conventional Laravel user model, the package documentation recommends adding `CognitoAuthenticatable`:
+
+```php
+use Ellaisys\\Cognito\\Concerns\\CognitoAuthenticatable;
+
+class User extends Authenticatable
+{
+    use CognitoAuthenticatable;
+
+    // Keep the application's existing model implementation.
+}
+```
+
+Adapt the namespace and model declaration to the application. If using a custom user model or omitting the trait, follow the package's documented requirements for implementing the Cognito subject identifier. Configure the package's user model setting when the application uses a non-default model.
+
+Keep the application's local primary key as its application identity. Cognito's `sub` is an external subject identifier used to map the Cognito identity to the local user.
+
+### Step 7 — Configure Laravel authentication
+
+For a conventional browser/session integration, configure the `web` guard to use the package's `cognito-session` driver and the intended user provider. If the application also needs token-based API authentication, configure an API guard with `cognito-token` as appropriate.
+
+The package documentation illustrates:
+
+```php
+'guards' => [
+    'web' => [
+        'driver' => 'cognito-session',
+        'provider' => 'users',
+    ],
+    'api' => [
+        'driver' => 'cognito-token',
+        'provider' => 'users',
+    ],
+],
+```
+
+Do not blindly replace the application's complete `config/auth.php`. Preserve unrelated guards and providers and configure only the drivers the application needs. Verify the provider's model points to the intended local user model.
+
+### Step 8 — Register middleware if the application needs it
+
+If using the package's `aws-cognito` middleware alias, register it according to the Laravel version:
+
+- Laravel 11 and above: configure the alias in `bootstrap/app.php`.
+- Laravel 10 and below: use the application's `app/Http/Kernel.php` middleware alias configuration where applicable.
+
+The package configuration guide provides examples. Apply middleware to the routes that require it; do not assume every route should be protected by Cognito middleware.
+
+### Step 9 — Choose the routes, controllers, and views approach
+
+For a vanilla application, start by evaluating the package's preconfigured web routes, controllers, views, and Blade components. Review [README_ROUTES.md](docs/README_ROUTES.md) and inspect the registered routes in the installed version.
+
+If the defaults meet the requirements, use them. If the application needs custom behaviour or presentation, publish and customize the documented controllers or views. If it needs full ownership, independently opt out of package routes and/or views from the consuming application's `AppServiceProvider`:
+
+```php
+use Ellaisys\\Cognito\\AwsCognito;
+
+public function register(): void
+{
+    AwsCognito::ignoreRoutes(); // Only when replacing package routes.
+    AwsCognito::ignoreViews();  // Only when replacing package views.
+}
+```
+
+These methods are independent. After opting out, provide the application-owned routes/controllers/views required by the chosen integration. Do not call both automatically.
+
+### Step 10 — Configure frontend assets when using package Blade components
+
+If using the package-provided Blade components, follow the Vite instructions in [README_CONFIG.md](docs/README_CONFIG.md). The documented components use Bootstrap-based styling and JavaScript behaviour; ensure the required Bootstrap modal functionality and package assets are available in the application's build.
+
+If the application uses Tailwind or another frontend stack, assess whether the package's default views fit. Customize or replace the views as appropriate rather than assuming the default Bootstrap presentation will match.
+
+Build the frontend assets using the application's normal Vite workflow, for example:
+
+```sh
+npm run build
+```
+
+### Step 11 — Verify the baseline integration
+
+At minimum, verify:
+
+- Laravel boots and package configuration resolves without errors.
+- The intended guards and user provider are active.
+- The package migrations have run and local user subject mapping is available.
+- The intended Cognito routes are registered, or intentionally ignored and replaced.
+- The login page and required frontend assets render if using package views.
+- A test user can complete the required sign-in and verification flow.
+- The local authenticated user resolves to the correct application user.
+- Logout and session/token expiry behave as expected for the installed package version.
+- Protected application routes enforce authentication and application authorization separately.
+
+Add further checks for password reset, MFA, passkeys, device authentication, API access, or other features only when the application uses them.
+
+For detailed troubleshooting and feature-specific implementation, continue with the relevant sections below and the package documentation.
+
+## 3. Installation and package configuration
 
 Use the package's installation and configuration documentation for the installed release:
 
@@ -43,7 +208,7 @@ Check the installed package's Composer constraints and the application's actual 
 
 Protect AWS credentials and application secrets. Do not put credentials, tokens, client secrets, or private keys in source control, logs, screenshots, or generated examples. Use the consuming application's environment and secret-management practices.
 
-## 3. Laravel authentication and local identity
+## 4. Laravel authentication and local identity
 
 Review the application's existing `config/auth.php`, user provider, guard definitions, and user model before changing them.
 
@@ -67,7 +232,7 @@ Only synchronize attributes that the application explicitly intends to manage th
 
 Do not assume a synchronization timing or default policy that has not been verified for the installed package version. Make the ownership and update policy explicit in the consuming application.
 
-## 4. Choose the routes, controllers, and views integration model
+## 5. Choose the routes, controllers, and views integration model
 
 The package provides preconfigured web and API routes, controllers, views, and Blade components to accelerate common integrations. These are defaults that can be used, customized, or selectively ignored. They are not mandatory for every application.
 
@@ -110,7 +275,7 @@ Ignoring routes does not imply that views are ignored, and ignoring views does n
 
 Custom routes and controllers are valid advanced integration choices. They should still reuse the package's documented services and authentication capabilities where those meet the requirement, rather than reimplementing Cognito protocol behaviour unnecessarily.
 
-## 5. Implement authentication workflows
+## 6. Implement authentication workflows
 
 Identify the workflows the application actually needs. Do not enable or build every feature merely because the package supports it.
 
@@ -127,7 +292,7 @@ For each workflow, verify the required Cognito User Pool and app-client settings
 
 When implementing custom controllers or frontend flows, preserve the package's expected authentication lifecycle and response contracts. Avoid duplicating SRP, token validation, challenge handling, or other protocol-level behaviour if the package already exposes a suitable capability.
 
-## 6. Keep application responsibilities in the right place
+## 7. Keep application responsibilities in the right place
 
 The consuming application remains responsible for its business domain. This commonly includes:
 
@@ -142,7 +307,7 @@ These are guidelines, not an absolute separation. For example, registration life
 
 Do not treat successful Cognito authentication as proof that a user is authorized to perform an application action. Apply the consuming application's authorization rules independently.
 
-## 7. Security and operational considerations
+## 8. Security and operational considerations
 
 - Keep AWS credentials and Cognito app-client secrets out of source control and client-side code.
 - Use secure transport and the consuming application's appropriate production session and cookie settings.
@@ -152,7 +317,7 @@ Do not treat successful Cognito authentication as proof that a user is authorize
 - Validate custom request handling and maintain consistent, intentional API response formats.
 - Review the Cognito User Pool and app-client settings alongside Laravel configuration; a correct setting in one layer does not compensate for an incompatible setting in the other.
 
-## 8. Verify the integration in the consuming application
+## 9. Verify the integration in the consuming application
 
 After implementation, verify the actual application behaviour, including the parts affected by the change:
 
@@ -168,7 +333,7 @@ After implementation, verify the actual application behaviour, including the par
 
 If behaviour differs from the documentation, inspect the installed package version and relevant implementation before changing application code. Record the version and the observed behaviour when reporting a discrepancy.
 
-## 9. Documentation and uncertainty
+## 10. Documentation and uncertainty
 
 Use the linked package documentation as a guide, but do not treat every page as necessarily current for every release. When a detail matters to an implementation:
 
