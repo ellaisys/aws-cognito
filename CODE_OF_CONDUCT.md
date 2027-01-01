@@ -1,5 +1,8 @@
 # Code of Conduct
 
+> [!NOTE]
+> Last Updated: <!-- AUTO:last_updated -->2027-01-01<!-- /AUTO:last_updated -->
+
 ## Our commitment
 
 The **AWS Cognito** project is an open-source software project. We want its community—including contributors, users, maintainers, and people participating in project discussions—to be welcoming and respectful.

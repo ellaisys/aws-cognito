@@ -1,5 +1,8 @@
 # Contributing Guidelines
 
+> [!NOTE]
+> Last Updated: <!-- AUTO:last_updated -->2027-01-01<!-- /AUTO:last_updated -->
+
 Thank you for considering a contribution to `ellaisys/aws-cognito`. Contributions to code, documentation, tests, issue triage, and user guidance are welcome.
 
 By participating, you agree to follow the project's [Code of Conduct](CODE_OF_CONDUCT.md).

@@ -1,5 +1,8 @@
 # Accessibility
 
+> [!NOTE]
+> Last Updated: <!-- AUTO:last_updated -->2027-01-01<!-- /AUTO:last_updated -->
+
 ## Commitment
 
 The `ellaisys/aws-cognito` package aims to support accessible authentication experiences in Laravel applications. Authentication is a critical entry point: people should be able to understand the available actions, complete supported identity-verification steps, recover from errors, and use the interface with different input methods and assistive technologies.
