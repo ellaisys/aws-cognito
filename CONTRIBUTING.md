@@ -1,73 +1,55 @@
 # Contributing Guidelines
 
-> [!NOTE]
-> Last Updated: <!-- AUTO:last_updated -->2026-10-30<!-- /AUTO:last_updated -->
+Thank you for considering a contribution to `ellaisys/aws-cognito`. Contributions to code, documentation, tests, issue triage, and user guidance are welcome.
 
-Thank you for considering contributing to our project! We appreciate your interest and support. This document provides guidelines for contributing to our project on GitHub. Please take a moment to review this information before getting started.
+By participating, you agree to follow the project's [Code of Conduct](CODE_OF_CONDUCT.md).
 
-# Table of Contents
-- [Contributing to the Project](#contributing-to-the-project)
-- [How to Contribute](#how-to-contribute)
-- [Bug Reports and Feature Requests](#bug-reports-and-feature-requests)
-- [Code Contribution Guidelines](#code-contribution-guidelines)
-- [Commit Guidelines](#commit-guidelines)
-- [Style Guide](#style-guide)
-- [Code of Conduct](#code-of-conduct)
+## Before you start
 
-## Contributing to the Project
-We welcome contributions from anyone interested in improving our project. Whether you want to report a bug, suggest a new feature, or submit code changes, your contributions are valuable to us. By participating in this project, you agree to abide by our Code of Conduct.
+- Search existing issues and pull requests to avoid duplicating work.
+- For a significant change, open an issue or discussion first so the intended behaviour can be considered before implementation.
+- For a suspected security vulnerability, follow [SECURITY.md](SECURITY.md). Do not disclose vulnerability details in a public issue.
+- Keep changes focused and explain the problem they solve.
 
-## How to Contribute
-To contribute to our project, follow these steps:
+## Reporting bugs and requesting features
 
-- Fork the repository to your GitHub account.
-- Create a new branch for your contribution.
-- Make your changes or additions to the codebase.
-- Test your changes thoroughly.
-- Commit your changes and push them to your forked repository.
-- Submit a pull request (PR) from your branch to our main repository.
-- Provide a descriptive title and include relevant details about your changes in the PR description.
-- Be responsive to feedback and iterate on your changes as needed.
+Use the repository's issue templates when opening a bug report or feature request. For bug reports, include the package, PHP, and Laravel versions and a minimal reproduction where possible.
 
-We will review your contribution as soon as possible. Please be patient during this process, as it may take some time for us to respond. We appreciate your understanding and patience.
+Do not include credentials, client secrets, access or refresh tokens, ID tokens, verification codes, personal data, or other sensitive information in issues, logs, screenshots, or example configuration.
 
-## Bug Reports and Feature Requests
-If you encounter a bug in our project or have a specific feature request, please open an issue on our GitHub repository. When submitting an issue, provide as much detail as possible to help us understand the problem or feature request. We will review the issue and respond accordingly.
+## Submitting a pull request
 
-## Code Contribution Guidelines
-When submitting code changes, please adhere to the following guidelines:
+1. Fork the repository and create a branch for your change.
+2. Make focused changes consistent with the existing project structure and conventions.
+3. Add or update automated tests when behaviour changes or a bug is fixed.
+4. Run the relevant test suite and quality checks available for the change.
+5. Update documentation and examples when public behaviour, configuration, or supported workflows change.
+6. Submit a pull request against the repository's intended target branch.
+7. Complete the pull-request template, describing the motivation, implementation, verification, and any compatibility or security implications.
+8. Respond constructively to review feedback and update the pull request as needed.
 
-## Follow the style guide mentioned below.
-Write clear and concise code with appropriate comments.
-Test your changes thoroughly before submitting.
-Ensure that your code does not introduce new bugs or break existing functionality.
-Provide a comprehensive description of your changes in the pull request.
+A pull request should be reviewable on its own. Avoid combining unrelated refactors, formatting changes, and feature work unless there is a clear reason.
 
-## Commit Guidelines
-We follow the conventional commit format for our project. Please structure your commit messages using the following format:
+## Code and test expectations
 
+- Follow the conventions already used in the affected part of the codebase.
+- Prefer the smallest maintainable change that addresses the stated problem.
+- Preserve existing public behaviour unless a change is intentional and documented.
+- Add tests for new behaviour and regression tests for bug fixes where practical.
+- Do not commit generated secrets, local environment files, credentials, tokens, or machine-specific configuration.
+- When changing authentication behaviour, consider session and token handling, challenge flows, identity mapping, failure cases, and authorization boundaries.
+- When changing user-facing authentication interfaces, consider keyboard operation, labels, focus, error feedback, and the project's [accessibility guidance](ACCESSIBILITY.md).
+
+## Commit messages
+
+Use the Conventional Commits style:
 
 ```text
 type(scope): subject
-
-body
-
-footer
 ```
 
-Where:
-- **type**: Indicates the type of change (e.g., feat, fix, docs, style, refactor, test, chore).
-- **scope**: Optional field specifying the scope of the change (e.g., component name, file affected).
-- **subject**: Brief summary of the change.
-- **body**: Detailed description of the change (optional).
-- **footer**: Footer notes, such as references to related issues or PRs (optional).
-
-## Style Guide
-To maintain consistency throughout the codebase, please adhere to our style guide. The guide provides details on code formatting, naming conventions, and other coding practices. Please refer to the style guide documentation for more information.
+Common types include `feat`, `fix`, `docs`, `style`, `refactor`, `test`, and `chore`. The scope is optional. Keep the subject concise and describe the change rather than the implementation history.
 
 ## Code of Conduct
-We expect all contributors to adhere to our Code of Conduct. By participating in this project, you are expected to uphold the principles of this code and maintain a respectful and inclusive environment for everyone.
 
-If you encounter any unacceptable behavior, please report it to the project maintainers.
-
-Thank you for your interest in contributing to our project. We appreciate your efforts and look forward to your contributions. Happy coding!
+Please treat other contributors respectfully and follow the [Code of Conduct](CODE_OF_CONDUCT.md). Report conduct concerns using the contact information in that document.

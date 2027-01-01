@@ -1,97 +1,78 @@
-# Citizen Code of Conduct
+# Code of Conduct
 
-> [!NOTE]
-> Last Updated: <!-- AUTO:last_updated -->2026-10-30<!-- /AUTO:last_updated -->
+## Our commitment
 
-## 1. Purpose
+The **AWS Cognito** project is an open-source software project. We want its community—including contributors, users, maintainers, and people participating in project discussions—to be welcoming and respectful.
 
-A primary goal of Aws Cognito is to be inclusive to the largest number of contributors, with the most varied and diverse backgrounds possible. As such, we are committed to providing a friendly, safe and welcoming environment for all, regardless of gender, sexual orientation, ability, ethnicity, socioeconomic status, and religion (or lack thereof).
+We are committed to providing a friendly, safe, and inclusive environment for everyone, regardless of gender identity or expression, sexual orientation, disability, physical appearance, body size, race, ethnicity, age, religion (or lack thereof), or other personal characteristics.
 
-This code of conduct outlines our expectations for all those who participate in our community, as well as the consequences for unacceptable behavior.
+This Code of Conduct explains the standards we expect in project-related spaces and how concerns can be reported.
 
-We invite all those who participate in Aws Cognito to help us create safe and positive experiences for everyone.
+## Expected behavior
 
-## 2. Open [Source/Culture/Tech] Citizenship
+Everyone participating in the project is expected to:
 
-A supplemental goal of this Code of Conduct is to increase open [source/culture/tech] citizenship by encouraging participants to recognize and strengthen the relationships between our actions and their effects on our community.
+- Be considerate, respectful, and constructive in communication.
+- Communicate clearly and assume good intent while remaining open to feedback.
+- Focus criticism on ideas, code, and decisions—not on people.
+- Welcome different experience levels, perspectives, and backgrounds.
+- Respect differing opinions and professional boundaries.
+- Give and receive feedback courteously.
+- Help keep project spaces useful, inclusive, and free from harassment.
 
-Communities mirror the societies in which they exist and positive action is essential to counteract the many forms of inequality and abuses of power that exist in society.
+## Unacceptable behavior
 
-If you see someone who is making an extra effort to ensure our community is welcoming, friendly, and encourages all participants to contribute to the fullest extent, we want to know.
+The following behavior is not acceptable in project-related spaces:
 
-## 3. Expected Behavior
+- Harassment, intimidation, threats, or personal attacks.
+- Discriminatory language or conduct, including sexist, racist, homophobic, transphobic, or ableist remarks.
+- Sexualized language, unwanted sexual attention, or unwelcome advances.
+- Publishing or threatening to publish another person's private or identifying information without consent (doxing).
+- Deliberate disruption of project discussions, issue tracking, code review, or other community activities.
+- Trolling, insulting or derogatory comments, and sustained personal or political arguments unrelated to constructive project participation.
+- Advocating for, encouraging, or assisting any of the behavior described above.
 
-The following behaviors are expected and requested of all community members:
+## Project spaces and scope
 
- * Participate in an authentic and active way. In doing so, you contribute to the health and longevity of this community.
- * Exercise consideration and respect in your speech and actions.
- * Attempt collaboration before conflict.
- * Refrain from demeaning, discriminatory, or harassing behavior and speech.
- * Be mindful of your surroundings and of your fellow participants. Alert community leaders if you notice a dangerous situation, someone in distress, or violations of this Code of Conduct, even if they seem inconsequential.
- * Remember that community event venues may be shared with members of the public; please be respectful to all patrons of these locations.
+This Code of Conduct applies to project-related spaces and interactions, including:
 
-## 4. Unacceptable Behavior
+- GitHub repositories, issues, pull requests, discussions, and review comments.
+- Project communication channels and community forums, where applicable.
+- Direct communications between participants when they concern project business.
+- Public representations of the project or its community.
 
-The following behaviors are considered harassment and are unacceptable within our community:
+The project maintainers may also consider conduct outside these spaces when it has a clear and significant impact on the safety or well-being of the project community.
 
- * Violence, threats of violence or violent language directed against another person.
- * Sexist, racist, homophobic, transphobic, ableist or otherwise discriminatory jokes and language.
- * Posting or displaying sexually explicit or violent material.
- * Posting or threatening to post other people's personally identifying information ("doxing").
- * Personal insults, particularly those related to gender, sexual orientation, race, religion, or disability.
- * Inappropriate photography or recording.
- * Inappropriate physical contact. You should have someone's consent before touching them.
- * Unwelcome sexual attention. This includes, sexualized comments or jokes; inappropriate touching, groping, and unwelcomed sexual advances.
- * Deliberate intimidation, stalking or following (online or in person).
- * Advocating for, or encouraging, any of the above behavior.
- * Sustained disruption of community events, including talks and presentations.
+## Reporting concerns
 
-## 5. Weapons Policy
+If you experience or witness behavior that violates this Code of Conduct, or have another concern about community conduct, contact the project maintainers at **ellaisys@gmail.com**.
 
-No weapons will be allowed at Aws Cognito events, community spaces, or in other spaces covered by the scope of this Code of Conduct. Weapons include but are not limited to guns, explosives (including fireworks), and large knives such as those used for hunting or display, as well as any other item used for the purpose of causing injury or harm to others. Anyone seen in possession of one of these items will be asked to leave immediately, and will only be allowed to return without the weapon. Community members are further expected to comply with all state and local laws on this matter.
+Please include, where possible, a description of what happened, links or other relevant context, and the names of people involved. Do not include passwords, access tokens, authentication codes, or other secrets in a report.
 
-## 6. Consequences of Unacceptable Behavior
+The maintainers will review reports as fairly and promptly as they can. They will handle reports with discretion and share information only as needed to review and respond to the concern. Absolute confidentiality cannot be guaranteed where disclosure is necessary to investigate or address a serious issue.
 
-Unacceptable behavior from any community member, including sponsors and those with decision-making authority, will not be tolerated.
+## Response and consequences
 
-Anyone asked to stop unacceptable behavior is expected to comply immediately.
+The maintainers are responsible for responding to reported violations. Depending on the circumstances and severity, they may take actions such as:
 
-If a community member engages in unacceptable behavior, the community organizers may take any action they deem appropriate, up to and including a temporary ban or permanent expulsion from the community without warning (and without refund in the case of a paid event).
+- A private or public reminder of this Code of Conduct.
+- A warning or request to stop the behavior.
+- Removal of offending content, where the project tools allow it.
+- Temporary restrictions on participation.
+- A temporary or permanent ban from project spaces.
 
-## 7. Reporting Guidelines
+People asked to stop unacceptable behavior are expected to comply immediately. Any action should be proportionate to the circumstances and intended to protect the community.
 
-If you are subject to or witness unacceptable behavior, or have any other concerns, please notify a community organizer as soon as possible. ellaisys@gmail.com.
+## Questions and review
 
+Questions about this Code of Conduct, or concerns about how it has been applied, may be sent to **ellaisys@gmail.com**. The maintainers will review concerns and determine an appropriate response.
 
+## Attribution and license
 
-Additionally, community organizers are available to help community members engage with local law enforcement or to otherwise help those experiencing unacceptable behavior feel safe. In the context of in-person events, organizers will also provide escorts as desired by the person experiencing distress.
+This document is adapted from the **Citizen Code of Conduct**, distributed by [Stumptown Syndicate](https://stumptownsyndicate.org) under the [Creative Commons Attribution-ShareAlike 3.0 license](https://creativecommons.org/licenses/by-sa/3.0/).
 
-## 8. Addressing Grievances
+The original Citizen Code of Conduct also acknowledges portions of text derived from the [Django Code of Conduct](https://www.djangoproject.com/conduct/) and the [Geek Feminism Anti-Harassment Policy](https://geekfeminism.wikia.com/wiki/Conference_anti-harassment/Policy).
 
-If you feel you have been falsely or unfairly accused of violating this Code of Conduct, you should notify ellaisys with a concise description of your grievance. Your grievance will be handled in accordance with our existing governing policies. 
+This adaptation retains the original attribution and is made available under the same Creative Commons Attribution-ShareAlike 3.0 license.
 
-
-
-## 9. Scope
-
-We expect all community participants (contributors, paid or otherwise; sponsors; and other guests) to abide by this Code of Conduct in all community venues--online and in-person--as well as in all one-on-one communications pertaining to community business.
-
-This code of conduct and its related procedures also applies to unacceptable behavior occurring outside the scope of community activities when such behavior has the potential to adversely affect the safety and well-being of community members.
-
-## 10. Contact info
-
-ellaisys@gmail.com
-
-## 11. License and attribution
-
-The Citizen Code of Conduct is distributed by [Stumptown Syndicate](http://stumptownsyndicate.org) under a [Creative Commons Attribution-ShareAlike license](http://creativecommons.org/licenses/by-sa/3.0/). 
-
-Portions of text derived from the [Django Code of Conduct](https://www.djangoproject.com/conduct/) and the [Geek Feminism Anti-Harassment Policy](http://geekfeminism.wikia.com/wiki/Conference_anti-harassment/Policy).
-
-_Revision 2.3. Posted 6 March 2017._
-
-_Revision 2.2. Posted 4 February 2016._
-
-_Revision 2.1. Posted 23 June 2014._
-
-_Revision 2.0, adopted by the [Stumptown Syndicate](http://stumptownsyndicate.org) board on 10 January 2013. Posted 17 March 2013._
+_Adapted for the AWS Cognito project from the Citizen Code of Conduct (Revision 2.3, 6 March 2017)._

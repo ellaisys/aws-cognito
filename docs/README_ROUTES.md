@@ -14,7 +14,7 @@ To help faster implementations, we have now provided with routes for web and API
     + [API Routes](#api-routes)
     + [Web Routes](#web-routes)
 
-- [Ignore the routes and controllers](#ignore-the-routes-and-controllers)
+- [Ignore the routes and controllers](#ignore-the-routes-controllers-and-views)
 - [Web Views and Components](#web-views-and-components)
 
 

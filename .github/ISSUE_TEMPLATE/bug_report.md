@@ -1,38 +1,46 @@
 ---
 name: Bug report
-about: Create a report to help us improve
-title: ''
-labels: ''
-assignees: ''
-
+about: Report a reproducible problem with the package
+title: "[Bug]: "
+labels: bug
+assignees: ""
 ---
 
-**Describe the bug**
-A clear and concise description of what the bug is.
+## Describe the problem
 
-**To Reproduce**
-Steps to reproduce the behavior:
-1. Go to '...'
-2. Click on '....'
-3. Scroll down to '....'
-4. See error
+A clear description of what happened and why you believe it is a package issue.
 
-**Expected behavior**
-A clear and concise description of what you expected to happen.
+## Expected behaviour
 
-**Screenshots**
-If applicable, add screenshots to help explain your problem.
+What did you expect to happen?
 
-**Desktop (please complete the following information):**
- - OS: [e.g. iOS]
- - Browser [e.g. chrome, safari]
- - Version [e.g. 22]
+## Steps to reproduce
 
-**Smartphone (please complete the following information):**
- - Device: [e.g. iPhone6]
- - OS: [e.g. iOS8.1]
- - Browser [e.g. stock browser, safari]
- - Version [e.g. 22]
+Provide the smallest reproducible sequence. Include relevant code or configuration with secrets removed.
 
-**Additional context**
-Add any other context about the problem here.
+1.
+2.
+3.
+
+## Environment
+
+- Package version:
+- PHP version:
+- Laravel version:
+- Operating system / runtime:
+- Database driver (if relevant):
+- AWS Region (if relevant; do not include account identifiers):
+
+## Authentication context
+
+- Cognito workflow involved (for example: sign-in, SRP, MFA, passkey/WebAuthn, device authentication, token refresh):
+- Guard / integration type (web session, API token, custom integration):
+- Does the issue occur with package defaults or application customizations?
+
+## Error details
+
+Paste relevant exception messages or sanitized logs. Remove access tokens, refresh tokens, ID tokens, passwords, client secrets, verification codes, AWS credentials, personal data, and other sensitive values.
+
+## Additional context
+
+Add screenshots or other details only when useful. Redact personal or security-sensitive information.
