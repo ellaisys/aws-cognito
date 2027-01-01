@@ -1,5 +1,8 @@
 # AGENTS.md
 
+> [!NOTE]
+> Last Updated: <!-- AUTO:last_updated -->2027-01-01<!-- /AUTO:last_updated -->
+
 ## Purpose and scope
 
 This guide is for developers and AI agents implementing `ellaisys/aws-cognito` in a **consuming Laravel application**.

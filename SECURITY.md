@@ -1,5 +1,8 @@
 # Security Policy
 
+> [!NOTE]
+> Last Updated: <!-- AUTO:last_updated -->2027-01-01<!-- /AUTO:last_updated -->
+
 ## Reporting a vulnerability
 
 Please do not report suspected security vulnerabilities through public GitHub issues, pull requests, or public discussions.
