@@ -3,6 +3,9 @@
 > [!NOTE]
 > Last Updated: <!-- AUTO:last_updated -->2026-11-23<!-- /AUTO:last_updated -->
 
+## [Release 58 (tag v2.0.14)](https://github.com/ellaisys/aws-cognito/releases/tag/v2.0.14) - 2027-01-01
+- Fix: Vulnerability issue resolved in Vite version. Updated to the latest secure version.
+
 ## [Release 57 (tag v2.0.13)](https://github.com/ellaisys/aws-cognito/releases/tag/v2.0.13) - 2026-11-23
 - Feat: Issue [#158](https://github.com/ellaisys/aws-cognito/issues/158) Implement the Laravel validation rules for the AWS Cognito password policy. Update the test cases accordingly.
 - Feat: Add support for uncompromised password check using `AWS_COGNITO_PASSWORD_UNCOMPROMISED_CHECK` environment key.
