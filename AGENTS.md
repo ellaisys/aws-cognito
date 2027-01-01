@@ -113,7 +113,7 @@ If the application intentionally uses `AwsCognito::ignoreMigrations()`, it must 
 For the conventional Laravel user model, the package documentation recommends adding `CognitoAuthenticatable`:
 
 ```php
-use Ellaisys\\Cognito\\Concerns\\CognitoAuthenticatable;
+use Ellaisys\Cognito\Concerns\CognitoAuthenticatable;
 
 class User extends Authenticatable
 {
