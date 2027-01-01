@@ -125,8 +125,11 @@ This package is available via [Packagist](https://packagist.org/packages/ellaisy
 
 ```sh
 composer require ellaisys/aws-cognito
-php artisan cognito:install
 ```
+
+If you need the package to guide provisioning or configuration of AWS Cognito resources, review `php artisan cognito:install --help` before running the command. The installer can modify AWS resources and synchronize application configuration. If your User Pool and App Client already exist, configure the Laravel application with their settings and verify compatibility; running the installer is not a mandatory step for every integration.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidance and [SECURITY.md](SECURITY.md) for private vulnerability reporting.
 
 ## Code Quality
 
