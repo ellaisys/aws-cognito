@@ -75,29 +75,38 @@ Some values are optional and have defaults in the package configuration. If the 
 
 Before using or changing an environment key, check the installed release's `config/cognito.php` and documentation. In particular, verify the exact User Pool ID key expected by that release rather than resolving any naming differences by guesswork. Keep secrets out of source control.
 
-### Step 4 — Run the package installation command when appropriate
+### Step 4 — Decide how Cognito resources will be provisioned
 
-The package provides an Artisan command to guide initial Cognito configuration:
+There are two valid starting points:
+
+- **Use existing AWS resources.** If the User Pool and App Client have already been provisioned, verify their settings against the workflows and package configuration. Configure the Laravel environment with the corresponding identifiers and credentials. You do not need to run the package installer merely because it exists.
+- **Provision or configure resources with the package command.** Review `php artisan cognito:install --help` first, then run the command only if its supported setup actions are appropriate for the target AWS account and environment:
 
 ```sh
 php artisan cognito:install
 ```
 
-Review `php artisan cognito:install --help` first. The command can configure supported User Pool and App Client settings and synchronize configuration values with the application's `.env` file. It may also create a default Cognito group.
+The command can configure supported User Pool and App Client settings, synchronize configuration values with the application's `.env` file, and may create a default Cognito group. It can modify AWS resources. Understand each prompt and the target account/User Pool before proceeding, especially outside development.
 
-This command can interact with and modify AWS resources. Understand the prompts and target account/User Pool before proceeding, especially outside development. It is also possible to configure an existing User Pool and App Client manually using the documented environment and package configuration.
+Do not treat manual AWS setup followed by `cognito:install` as a mandatory sequence. Choose one provisioning path, then verify that the resulting AWS resources and Laravel configuration agree.
 
 ### Step 5 — Review and run database migrations
 
-Ensure the Laravel database connection is configured, then run:
+Ensure the Laravel database connection is configured. Before running migrations, inspect the package migrations and the application's existing user schema:
+
+```sh
+php artisan migrate:status
+```
+
+The package service provider registers its migrations. The package documentation describes a Cognito subject column (by default, `sub`) on the local `users` table. Run the application's normal migration command when the required package migrations are pending:
 
 ```sh
 php artisan migrate
 ```
 
-The package service provider registers its migrations. The package documentation describes a Cognito subject column (by default, `sub`) on the local `users` table. Inspect the actual migrations and existing schema first so that you do not add duplicate columns or migrations.
+The migration and the model trait have related but distinct roles: the migration supplies the local database column/schema used for subject mapping; `CognitoAuthenticatable` supplies package model behaviour, including the documented subject-management integration. Adding the trait does not create the database column, and adding the column alone does not add the trait's behaviour.
 
-If the application intentionally uses `AwsCognito::ignoreMigrations()`, it must provide the required schema itself. See [README_CONFIG.md](docs/README_CONFIG.md) for the documented migration and subject-column details.
+If the application intentionally uses `AwsCognito::ignoreMigrations()`, it must provide the required schema itself. If it uses a custom user model or does not use the trait, verify and implement the subject mapping required by the installed package version. Do not add a second subject column or a duplicate migration when the package migration or application schema already provides it. See [README_CONFIG.md](docs/README_CONFIG.md) for the documented migration and subject-column details.
 
 ### Step 6 — Configure the User model
 
@@ -231,6 +240,20 @@ Treat Cognito attributes and application-owned user fields as distinct sources o
 Only synchronize attributes that the application explicitly intends to manage through Cognito. Do not allow ordinary Cognito attribute synchronization to overwrite application-owned profile, authorization, or business data. Treat package-managed identity mapping fields (such as the local Cognito subject mapping) separately from ordinary profile attributes.
 
 Do not assume a synchronization timing or default policy that has not been verified for the installed package version. Make the ownership and update policy explicit in the consuming application.
+
+## First-login walkthrough: Cognito identity to local Laravel user
+
+Use this sequence to verify the identity hand-off in a conventional web/session integration. Adapt it when the application owns its controllers, routes, or user-provisioning workflow.
+
+1. **A user authenticates with Cognito.** The selected package workflow completes the applicable sign-in and challenge steps against the configured User Pool and App Client.
+2. **The package obtains the authenticated Cognito identity.** Verify the identity information returned by the installed package version. The Cognito `sub` is the stable external subject identifier to map; do not substitute an email address or assume that Cognito's identifier is the Laravel primary key.
+3. **The application resolves or provisions the local user.** Confirm the package's actual user-resolution/provisioning behaviour for the installed version and the chosen controller/guard workflow. If the application requires an application-owned provisioning step, implement it deliberately rather than assuming the package creates a local user in every flow.
+4. **The subject is associated with the local user.** Verify that the configured subject field (documented default: `sub`) is persisted and uniquely identifies the corresponding Cognito subject according to the application's schema and package behaviour.
+5. **Laravel establishes the expected authenticated session or token context.** Confirm that the configured guard and provider resolve the intended local user, and that subsequent requests return that same user.
+6. **Application authorization is evaluated separately.** Apply the application's policies, roles, tenant membership, and access rules; a valid Cognito identity alone does not grant application permissions.
+7. **Verify lifecycle cases.** Test first login, repeat login, an unknown or unlinked subject, an existing local account with a conflicting identity attribute, disabled/deleted Cognito users, and logout/session expiry as relevant to the application's policy.
+
+Do not assume the exact order of local-user creation, subject persistence, attribute synchronization, or session establishment from this guide. Those details can vary by workflow and package version. Inspect the installed controllers, guards, model trait, services, and configuration, then verify the observed sequence in the consuming application before relying on it.
 
 ## 5. Choose the routes, controllers, and views integration model
 
