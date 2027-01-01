@@ -1,51 +1,43 @@
-# Security Guidelines
+# Security Policy
 
-> [!NOTE]
-> Last Updated: <!-- AUTO:last_updated -->2026-11-04<!-- /AUTO:last_updated -->
+## Reporting a vulnerability
 
-The security of our project and its users is of utmost importance to us. We are committed to maintaining a secure environment and addressing any security vulnerabilities promptly. This document outlines guidelines for reporting security issues and our approach to handling them. Please read this information carefully and follow the instructions provided.
+Please do not report suspected security vulnerabilities through public GitHub issues, pull requests, or public discussions.
 
-## Reporting Security Issues
-If you discover a security vulnerability or have concerns regarding the security of our project, please report it to our security team immediately. We appreciate your responsible disclosure and will work with you to address the issue.
+If GitHub's private vulnerability reporting is enabled for this repository, use the **Report a vulnerability** option in the repository's **Security** tab. This provides a private channel to the maintainers.
 
-To report a security issue, please follow these steps:
+If private vulnerability reporting is not available, contact the maintainers at **ellaisys@gmail.com** and request a private channel for sharing the report. Do not include exploit details, credentials, tokens, personal data, or other sensitive material in a public issue while arranging contact.
 
-- Create a github issue, for our security team, with a detailed description of the vulnerability or concern. Please include as much information as possible to help us understand and reproduce the issue.
-- Avoid sharing sensitive information or details about the vulnerability in public spaces, such as GitHub issues or public forums, until we have had an opportunity to review and address the issue.
-- Our security team will acknowledge your report within a reasonable timeframe and work with you to investigate the issue further.
-- Once we have assessed and resolved the vulnerability, we will provide you with updates and credit for your responsible disclosure if desired.
+When reporting a vulnerability, include as much of the following as you can safely provide:
 
-We kindly request that you refrain from sharing or exploiting potential vulnerabilities without prior coordination with our security team.
+- A concise description and potential impact.
+- Affected package version, commit, or branch.
+- Relevant PHP and Laravel versions and deployment context.
+- Steps to reproduce or a proof of concept, with secrets and personal data removed.
+- Any suggested mitigation, if known.
 
-## Scope of Security Issues
-We appreciate your vigilance in identifying security vulnerabilities. However, it's important to understand the scope of issues we are most concerned about:
+Please act in good faith. Do not access, modify, or delete data that does not belong to you, and avoid actions that could disrupt services or expose other users.
 
-## Remote code execution
-- Authentication or authorization bypass
-- Privilege escalation
-- SQL injection
-- Cross-Site Scripting (XSS)
-- Cross-Site Request Forgery (CSRF)
-- Server or application misconfigurations that could lead to security breaches
+## Scope
 
-Please note that we may not consider some issues, such as self-XSS or other user-inflicted vulnerabilities, within the scope of our security policy. Nevertheless, we still appreciate hearing about them and encourage responsible disclosure.
+Reports are particularly welcome for issues that could affect the confidentiality, integrity, or availability of applications using this package, including:
 
-## Reward and Recognition
-We value the contributions of the security community and understand the time and effort put into finding and reporting vulnerabilities. As a token of our appreciation, we offer a public recognition program for eligible reports. The program's specifics, including eligibility criteria and the recognition process, will be communicated to you when you report the security issue.
+- Authentication or authorization bypass.
+- Privilege escalation or identity-mapping weaknesses.
+- Remote code execution.
+- SQL injection and other injection vulnerabilities.
+- Cross-site scripting (XSS) and cross-site request forgery (CSRF).
+- Token, session, credential, or secret disclosure.
+- Security-relevant configuration or deployment weaknesses in the package.
 
-If you are not interested in being recognized for your contribution in any public manner, please let us know, and we will gladly acknowledge your efforts.
+Please provide enough context to distinguish a package vulnerability from an issue specific to a consuming application's configuration or custom code. We will assess reports based on their actual security impact.
 
-## Responsible Disclosure
-We kindly request that you:
+## Coordinated disclosure
 
-- Act in good faith and provide us with reasonable time to investigate and address reported vulnerabilities before disclosing them to the public.
-- Refrain from accessing, modifying, or deleting any data that does not belong to you.
-- Avoid causing any disruption or degradation of our services during your research.
-- By following these guidelines, you help us protect our users and maintain a secure environment for everyone.
+Allow the maintainers reasonable time to acknowledge, investigate, and address a report before making vulnerability details public. Please coordinate public disclosure with the maintainers so that users have an opportunity to apply an available fix or mitigation.
 
-## Our Commitment
-We are dedicated to addressing security vulnerabilities in a timely manner and providing regular updates on our progress. We appreciate your collaboration in making our project more secure. Together, we can maintain a safer environment for all users.
+The maintainers will communicate status and, where appropriate, coordinate a fix and release. Acknowledgement, response, remediation, and release timelines depend on severity, reproducibility, and maintainer availability; no fixed response-time guarantee is made.
 
-If you have any further questions or require additional information, please feel free to contact the community maintainers or owners.
+## Recognition
 
-Thank you for your support in keeping our project secure. We truly value your efforts and commitment to the safety of our community.
+If you would like credit for a valid report, let the maintainers know. Recognition is optional and will be coordinated with the reporter. Please tell us if you prefer to remain uncredited.
