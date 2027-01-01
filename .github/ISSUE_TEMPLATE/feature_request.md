@@ -1,20 +1,27 @@
 ---
 name: Feature request
-about: Suggest an idea for this project
-title: ''
-labels: ''
-assignees: ''
-
+about: Suggest an improvement or capability for the package
+title: "[Feature]: "
+labels: enhancement
+assignees: ""
 ---
 
-**Is your feature request related to a problem? Please describe.**
-A clear and concise description of what the problem is. Ex. I'm always frustrated when [...]
+## Problem or use case
 
-**Describe the solution you'd like**
-A clear and concise description of what you want to happen.
+What problem are you trying to solve, and who is affected?
 
-**Describe alternatives you've considered**
-A clear and concise description of any alternative solutions or features you've considered.
+## Proposed capability
 
-**Additional context**
-Add any other context or screenshots about the feature request here.
+Describe the behaviour or capability you would like the package to provide.
+
+## Proposed integration
+
+If relevant, explain how this might fit with Laravel authentication, AWS Cognito, existing package configuration, or extension points.
+
+## Alternatives considered
+
+Describe any existing package capability, configuration, workaround, or alternative approach you considered.
+
+## Additional context
+
+Include examples or references that help explain the use case. Do not include credentials, tokens, verification codes, or personal data.
