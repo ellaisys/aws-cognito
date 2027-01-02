@@ -151,14 +151,17 @@ The package documentation illustrates:
 
 Do not blindly replace the application's complete `config/auth.php`. Preserve unrelated guards and providers and configure only the drivers the application needs. Verify the provider's model points to the intended local user model.
 
-### Step 8 — Register middleware if the application needs it
+### Step 8 — Use the package middleware alias
 
-If using the package's `aws-cognito` middleware alias, register it according to the Laravel version:
+The package registers the `aws-cognito` middleware alias automatically through its service provider when the default `middleware_aliases` configuration is in use. A conventional installation should not need a second, manual alias registration in `bootstrap/app.php` or `app/Http/Kernel.php`.
 
-- Laravel 11 and above: configure the alias in `bootstrap/app.php`.
-- Laravel 10 and below: use the application's `app/Http/Kernel.php` middleware alias configuration where applicable.
+Before adding or changing an alias:
 
-The package configuration guide provides examples. Apply middleware to the routes that require it; do not assume every route should be protected by Cognito middleware.
+- Check the installed release's `config/cognito.php`, especially `middleware_aliases`.
+- Check whether the application has published or overridden the package configuration.
+- Keep the `aws-cognito` alias when using the package middleware or its preconfigured routes. If your configuration removed it, restore it in `cognito.middleware_aliases` or register it manually under the same name. If you need a different authentication alias, use application-owned middleware and either add its alias to `cognito.middleware_aliases` or register it manually.
+
+Apply the middleware only to routes that require authentication; do not assume every route should be protected by Cognito middleware. See [README_CONFIG.md](docs/README_CONFIG.md) for configuration details.
 
 ### Step 9 — Choose the routes, controllers, and views approach
 
@@ -167,7 +170,7 @@ For a vanilla application, start by evaluating the package's preconfigured web r
 If the defaults meet the requirements, use them. If the application needs custom behaviour or presentation, publish and customize the documented controllers or views. If it needs full ownership, independently opt out of package routes and/or views from the consuming application's `AppServiceProvider`:
 
 ```php
-use Ellaisys\\Cognito\\AwsCognito;
+use Ellaisys\Cognito\AwsCognito;
 
 public function register(): void
 {
@@ -244,19 +247,45 @@ Only synchronize attributes that the application explicitly intends to manage th
 
 Do not assume a synchronization timing or default policy that has not been verified for the installed package version. Make the ownership and update policy explicit in the consuming application.
 
-## First-login walkthrough: Cognito identity to local Laravel user
+## Cognito identity lifecycle: registration, invitation, and sign-in
 
-Use this sequence to verify the identity hand-off in a conventional web/session integration. Adapt it when the application owns its controllers, routes, or user-provisioning workflow.
+The normal package-managed registration and invitation flows establish the local identity mapping. Sign-in then uses that mapping to resolve the local Laravel user and establish the appropriate authenticated context. Keep these as distinct stages when designing or troubleshooting an integration.
 
-1. **A user authenticates with Cognito.** The selected package workflow completes the applicable sign-in and challenge steps against the configured User Pool and App Client.
-2. **The package obtains the authenticated Cognito identity.** Verify the identity information returned by the installed package version. The Cognito `sub` is the stable external subject identifier to map; do not substitute an email address or assume that Cognito's identifier is the Laravel primary key.
-3. **The application resolves or provisions the local user.** Confirm the package's actual user-resolution/provisioning behaviour for the installed version and the chosen controller/guard workflow. If the application requires an application-owned provisioning step, implement it deliberately rather than assuming the package creates a local user in every flow.
-4. **The subject is associated with the local user.** Verify that the configured subject field (documented default: `sub`) is persisted and uniquely identifies the corresponding Cognito subject according to the application's schema and package behaviour.
-5. **Laravel establishes the expected authenticated session or token context.** Confirm that the configured guard and provider resolve the intended local user, and that subsequent requests return that same user.
-6. **Application authorization is evaluated separately.** Apply the application's policies, roles, tenant membership, and access rules; a valid Cognito identity alone does not grant application permissions.
-7. **Verify lifecycle cases.** Test first login, repeat login, an unknown or unlinked subject, an existing local account with a conflicting identity attribute, disabled/deleted Cognito users, and logout/session expiry as relevant to the application's policy.
+### Registration and invitation create the local identity mapping
 
-Do not assume the exact order of local-user creation, subject persistence, attribute synchronization, or session establishment from this guide. Those details can vary by workflow and package version. Inspect the installed controllers, guards, model trait, services, and configuration, then verify the observed sequence in the consuming application before relying on it.
+When the package's standard `RegistersUsers` workflow successfully registers a user with Cognito, it also calls `createUserInDatastore()` to create the corresponding local Laravel user record. The self-registration flow persists the Cognito `UserSub` in the configured local subject field.
+
+The package's invitation flow follows the same overall principle: after successfully inviting/creating the Cognito user, it creates the corresponding local Laravel user record and maps the Cognito `sub` attribute returned by the invitation flow into the configured subject field.
+
+This mapping is performed by the package's standard registration/invitation code when the configured user model exposes the package's `hasSubTrait()` support (normally by using `CognitoAuthenticatable`). Verify the actual configured provider, model, schema, and trait. Do not assume the subject is persisted automatically if the application uses a custom model or has omitted that support.
+
+### Sign-in resolves the local user by the Cognito `sub`
+
+On sign-in, Cognito authenticates the user and the package obtains the authenticated Cognito subject (`sub`). The package uses that subject, through the configured subject field (default: `sub`), to find the corresponding local Laravel user. It is this local user that Laravel authenticates; the Cognito subject is the mapping key, not the Laravel primary key.
+
+The selected guard determines the resulting authenticated context:
+
+- **Web/session authentication:** `CognitoSessionGuard` resolves the local user using the Cognito subject and establishes the Laravel authenticated session.
+- **Token/API authentication:** On subsequent API requests, `CognitoTokenGuard` validates the presented Cognito token and requires its claim in the package's token store. It uses the stored claim's `sub` to resolve the local Laravel user. A valid Cognito token without a stored claim is not sufficient.
+
+Do not describe this as registration or user creation happening on every sign-in. In the normal package-managed lifecycle, registration or invitation has already created the local user and stored the subject mapping; sign-in uses that existing mapping.
+
+### Users created outside the package registration/invitation flows
+
+A user created directly in Cognito or through another external process may not have a local Laravel record mapped to their `sub`. During sign-in through either guard, a missing mapping raises `NoLocalUserException` by default. If `cognito.add_missing_local_user` is enabled, the sign-in flow attempts to provision a local user from Cognito attributes using the configured model and attribute mapping. This option does not apply when the token guard authenticates an incoming bearer token: if the subject lookup finds no local user, the guard returns no authenticated user.
+
+### Verify the complete lifecycle
+
+1. Confirm that successful package-managed self-registration creates the Cognito user and the corresponding local Laravel user, with the Cognito `UserSub` stored in the configured subject field.
+2. Confirm that successful package-managed invitation creates the Cognito user and the corresponding local Laravel user, with the returned Cognito `sub` stored in that field.
+3. Confirm that sign-in obtains the Cognito `sub` and resolves the intended local user using that value.
+4. Confirm that the configured guard establishes the appropriate Laravel session or authenticated API/token context for that local user.
+5. Test repeat sign-in, unknown or unlinked subjects, externally created Cognito users, conflicting identity mappings, disabled/deleted Cognito users, and logout/session or token expiry as relevant.
+6. Apply the application's policies, roles, tenant membership, and access rules separately; a valid Cognito identity does not by itself grant application permissions.
+
+The package migration adds a nullable indexed subject column (default: `sub`), not a unique constraint. This is compatible with existing user tables and avoids imposing a potentially failing uniqueness migration on pre-existing data. The application should nevertheless prevent the same non-null Cognito subject from being linked to multiple local users; enforce that invariant in application logic or with a database constraint where the existing data and migration strategy permit it.
+
+If the application owns registration/invitation or sign-in controllers, or uses a custom user model, inspect the installed implementation and preserve this identity lifecycle explicitly. Verify the actual sequence for the installed package version rather than assuming behaviour from this guide.
 
 ## 5. Choose the routes, controllers, and views integration model
 
@@ -281,7 +310,7 @@ Do not publish files simply because they are available. Publishing creates appli
 For advanced integrations that need application-owned endpoints or presentation, the package provides independent opt-out methods:
 
 ```php
-use Ellaisys\\Cognito\\AwsCognito;
+use Ellaisys\Cognito\AwsCognito;
 
 public function register(): void
 {

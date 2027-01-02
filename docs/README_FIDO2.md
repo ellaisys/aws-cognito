@@ -71,7 +71,7 @@ The package allows some configurations, which can be set in the .env file. The d
 
 Configure below keys into the .env file to change the default values. 
  - The `AWS_COGNITO_ALLOW_PASSKEYS` should be set to true to enable the passkey feature. The default value is false resulting into disabled passkey functionality. 
- - The `AWS_COGNITO_WEB_AUTHN_FACTOR_CONFIGURATION` can have values **MULTI_FACTOR_WITH_USER_VERIFICATION** (default) or **SINGLE_FACTOR**.
+ - The `AWS_COGNITO_WEB_AUTHN_FACTOR_CONFIGURATION` can have values **SINGLE_FACTOR** (default) or **MULTI_FACTOR_WITH_USER_VERIFICATION**.
 > [!NOTE]
 > More details are available in the configuration file with the key `web_authn_mfa_configuration`.
  - The `AWS_COGNITO_WEB_AUTHN_RELYING_PARTY_ID` is the domain name of the application. This is required for the FIDO2 Security Keys OR Passkey based MFA functionality. The default value is **`localhost`**.

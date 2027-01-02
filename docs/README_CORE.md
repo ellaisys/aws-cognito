@@ -40,17 +40,17 @@ The package allows some configurations, which can be set in the .env file. The d
 
 ```env
 # Enable self registration for users
-AWS_COGNITO_REGISTRATION_ENABLED=true //optional - default value is false.
+AWS_COGNITO_REGISTRATION_ENABLED=true # Optional — default value is true
 
 # Configuration for user group assignment for registered or invited users.
-AWS_COGNITO_DEFAULT_USER_GROUP="Customers" //optional - default value is null.
+AWS_COGNITO_DEFAULT_USER_GROUP="Customers" # Optional — default value is null
 
-AWS_COGNITO_FORCE_NEW_USER_PASSWORD=true //optional - default value is false.
-AWS_COGNITO_PASSWORD_UNCOMPROMISED_CHECK=true //optional - default value is false.
+AWS_COGNITO_FORCE_NEW_USER_PASSWORD=true # Optional — default value is true
+AWS_COGNITO_PASSWORD_UNCOMPROMISED_CHECK=true # Optional — default value is false
 
 # Configuration for user invitation only
-AWS_COGNITO_NEW_USER_MESSAGE_ACTION="SUPPRESS" //optional - default value is null.
-AWS_COGNITO_FORCE_NEW_USER_EMAIL_VERIFIED=true //optional - default value is false.
+AWS_COGNITO_NEW_USER_MESSAGE_ACTION="SUPPRESS" # Optional — default value is null
+AWS_COGNITO_FORCE_NEW_USER_EMAIL_VERIFIED=true # Optional — default value is false
 ```
 
 The package provides support for enforcing the AWS Cognito password policy, including checks for minimum and maximum length, case requirements, numbers, symbols, and uncompromised passwords. The behavior of the uncompromised password check can be controlled using the `AWS_COGNITO_PASSWORD_UNCOMPROMISED_CHECK` environment key. This allows you to enable or disable the uncompromised password check as per your application's security requirements.
@@ -94,7 +94,7 @@ The package provides you with a trait that makes the registration process very s
 
 You will need to configure the AWS Cognito User Pool to allow [Self Registration](COGNITOCONFIG.md#step-11-sign-up-settings). If this is not enabled, then the users will have to be created by an administrator by inviting them to the application.
 
-Also, you will need to configure the `AWS_COGNITO_REGISTRATION_ENABLED` key in the environment file to **true** to allow self registration. The default value is set to false. Refer to the [Laravel Configurations](#laravel-configurations) section for more details.
+The package enables self-registration by default. To disable it in Laravel, set `AWS_COGNITO_REGISTRATION_ENABLED=false` in your `.env` file. See [Laravel Configurations](#laravel-configurations) for more details.
 
 After the user is successfully registered, the status of the user is `UNCONFIRMED` and email is `UNVERIFIED`. A verification email is sent to the user's email and/or phone number.
 

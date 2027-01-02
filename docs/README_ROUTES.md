@@ -61,88 +61,162 @@ php artisan vendor:publish --provider="Ellaisys\Cognito\Providers\AwsCognitoServ
 
 ### *API Routes*
 
-The Web and API routes that are wired to the same Controller, making it easy for users to implement. The API returns standardized JSON response and the response format is consistent across all API endpoints.
+The routes are grouped by authentication and user-management functionality. Each table maps the HTTP method and path to its package controller action; Web routes also include the Laravel route name (including the package's `cognito.` name prefix). GET routes that return a Blade page directly are identified as inline views. Paths are relative to the default prefixes; change them with `AWS_COGNITO_API_PREFIX` and `AWS_COGNITO_WEB_PREFIX` as needed. API routes do not define Laravel route names in the package route file.
 
 The validations are built in and API response format is standardized.
 
 > [!IMPORTANT]
 > It is recommended to use the request headers have `content-type` and `accept` as **application/json**. This will ensure that the API response is in JSON format.
 
-```php
+#### Basic Authentication
 
-    POST      api/cognito/login ................................................... Ellaisys\Cognito\Http\Controllers\Auth\LoginController@login
-    POST      api/cognito/login/challenge ..................................... Ellaisys\Cognito\Http\Controllers\Auth\LoginController@challenge
-    PUT       api/cognito/logout ................................................. Ellaisys\Cognito\Http\Controllers\Auth\LoginController@logout
-    PUT       api/cognito/logout/forced .................................... Ellaisys\Cognito\Http\Controllers\Auth\LoginController@logoutForced
-    POST      api/cognito/password/forgot ................... Ellaisys\Cognito\Http\Controllers\Auth\ForgotPasswordController@sendResetLinkEmail
-    POST      api/cognito/password/reset .................................. Ellaisys\Cognito\Http\Controllers\Auth\ResetPasswordController@reset
-    POST      api/cognito/register .......................................... Ellaisys\Cognito\Http\Controllers\Auth\RegisterController@register
-    POST      api/cognito/token/revalidate ............................ Ellaisys\Cognito\Http\Controllers\Auth\RefreshTokenController@revalidate
-    POST      api/cognito/token/refresh .................................. Ellaisys\Cognito\Http\Controllers\Auth\RefreshTokenController@refresh
-    POST      api/cognito/user/changepassword ......................... Ellaisys\Cognito\Http\Controllers\Auth\ConfirmPasswordController@confirm
-    POST      api/cognito/user/invite ................................... Ellaisys\Cognito\Http\Controllers\Auth\RegisterController@actionInvite
-    GET|HEAD  api/cognito/user/profile ................................ Ellaisys\Cognito\Http\Controllers\Api\UserController@actionGetRemoteUser
-    
-    // API routes for MFA
-    GET|HEAD  api/cognito/user/mfa/activate ...................................... Ellaisys\Cognito\Http\Controllers\Auth\MFAController@activate
-    POST      api/cognito/user/mfa/activate/{code} ................................. Ellaisys\Cognito\Http\Controllers\Auth\MFAController@verify
-    POST      api/cognito/user/mfa/deactivate .................................. Ellaisys\Cognito\Http\Controllers\Auth\MFAController@deactivate
-    POST      api/cognito/mfa/disable ............................................. Ellaisys\Cognito\Http\Controllers\Auth\MFAController@disable
-    POST      api/cognito/mfa/enable ............................................... Ellaisys\Cognito\Http\Controllers\Auth\MFAController@enable
+| Method | Path (under `/api/cognito`) | Controller action | Authentication |
+|---|---|---|---|
+| POST | `/login` | `LoginController@login` | Public |
+| POST | `/login/challenge` | `LoginController@actionChallenge` | Public |
+| POST | `/token/revalidate` | `RefreshTokenController@revalidate` | Public |
+| PUT | `/logout` | `LoginController@actionLogout` | `aws-cognito` |
+| PUT | `/logout/forced` | `LoginController@actionLogoutForced` | `aws-cognito` |
+| POST | `/token/refresh` | `RefreshTokenController@refresh` | `aws-cognito` |
 
-    // API routes for Passkey (FIDO2 Security Keys)
-    GET|HEAD  api/cognito/user/passkey/start ............................. Ellaisys\Cognito\Http\Controllers\Auth\WebAuthPasskeyController@start
-    POST      api/cognito/user/passkey/complete ....................... Ellaisys\Cognito\Http\Controllers\Auth\WebAuthPasskeyController@complete
-    DELETE    api/cognito/user/passkey .................................. Ellaisys\Cognito\Http\Controllers\Auth\WebAuthPasskeyController@delete
-    GET|HEAD  api/cognito/login/passkey/challenge .................... Ellaisys\Cognito\Http\Controllers\Auth\WebAuthPasskeyController@challenge
-    POST      api/cognito/login/passkey/challenge .................... Ellaisys\Cognito\Http\Controllers\Auth\WebAuthPasskeyController@challenge
-    GET|HEAD  api/cognito/login/passkey/challenge/{challengeName} .... Ellaisys\Cognito\Http\Controllers\Auth\WebAuthPasskeyController@challenge
+#### SRP Authentication
 
-```
+| Method | Path (under `/api/cognito`) | Controller action | Authentication |
+|---|---|---|---|
+| POST | `/login/srp` | `LoginController@loginSRP` | Public |
+
+#### Passkey / FIDO2 Authentication
+
+| Method | Path (under `/api/cognito`) | Controller action | Authentication |
+|---|---|---|---|
+| GET | `/login/passkey/challenge` | `WebAuthPasskeyController@challenge` | Public |
+| POST | `/login/passkey/challenge` | `WebAuthPasskeyController@challenge` | Public |
+| GET | `/login/passkey/challenge/{challengeName}` | `WebAuthPasskeyController@challenge` | Public |
+| GET | `/user/passkey/start` | `WebAuthPasskeyController@start` | `aws-cognito` |
+| POST | `/user/passkey/complete` | `WebAuthPasskeyController@complete` | `aws-cognito` |
+| DELETE | `/user/passkey` | `WebAuthPasskeyController@delete` | `aws-cognito` |
+
+#### User Registration
+
+| Method | Path (under `/api/cognito`) | Controller action | Authentication |
+|---|---|---|---|
+| POST | `/register` | `RegisterController@actionRegister` | Public |
+| POST | `/register/verify` | `VerificationController@verify` | Public |
+| POST | `/register/resend-code` | `VerificationController@resend` | Public |
+
+#### Password Management
+
+| Method | Path (under `/api/cognito`) | Controller action | Authentication |
+|---|---|---|---|
+| POST | `/password/forgot` | `ForgotPasswordController@sendResetLinkEmail` | Public |
+| POST | `/password/reset` | `ResetPasswordController@reset` | Public |
+| POST | `/user/changepassword` | `ConfirmPasswordController@confirm` | `aws-cognito` |
+
+#### Multi-Factor Authentication (MFA)
+
+| Method | Path (under `/api/cognito`) | Controller action | Authentication |
+|---|---|---|---|
+| GET | `/user/mfa/activate` | `MFAController@activate` | `aws-cognito` |
+| POST | `/user/mfa/activate/{code}` | `MFAController@verify` | `aws-cognito` |
+| POST | `/user/mfa/deactivate` | `MFAController@deactivate` | `aws-cognito` |
+| POST | `/user/mfa/enable` | `MFAController@enable` | `aws-cognito` |
+| POST | `/user/mfa/disable` | `MFAController@disable` | `aws-cognito` |
+
+#### User Management
+
+| Method | Path (under `/api/cognito`) | Controller action | Authentication |
+|---|---|---|---|
+| POST | `/user/invite` | `RegisterController@actionInvite` | `aws-cognito` |
+| GET | `/user/profile` | `UserController@actionGetRemoteUser` | `aws-cognito` |
+
+#### Device Authentication
+
+| Method | Path (under `/api/cognito`) | Controller action | Authentication |
+|---|---|---|---|
+| GET | `/device` | `DeviceController@list` | `aws-cognito` |
+| POST | `/device` | `DeviceController@create` | `aws-cognito` |
+| PUT | `/device/{deviceKey}` | `DeviceController@update` | `aws-cognito` |
+| DELETE | `/device/{deviceKey}` | `DeviceController@delete` | `aws-cognito` |
 
 
 ### *Web Routes*
 
-The web routes that are wired via the Controllers, making it easy for users to implement. The validations are built in and response is wired to blade views. The views can be 
+#### Basic Authentication
 
-```php
-GET|HEAD  cognito/home ............................................................................................................................... cognito.home
-GET|HEAD  cognito/login ........................................................................................................................ cognito.form.login
-POST      cognito/login ................................................ cognito.action.login.submit › Ellaisys\Cognito\Http\Controllers\Auth\LoginController@login
-POST      cognito/login/auth-challenge .............. cognito.action.auth.challenge.submit › Ellaisys\Cognito\Http\Controllers\Auth\LoginController@actionChallenge
-POST      cognito/logout ........................................................... cognito.logout › Ellaisys\Cognito\Http\Controllers\Auth\LoginController@logout
-POST      cognito/logout/forced ....................................... cognito.logout_forced › Ellaisys\Cognito\Http\Controllers\Auth\LoginController@logoutForced
-GET|HEAD  cognito/password/forgot .................................................................................................... cognito.form.password.forgot
-POST      cognito/password/forgot ............. cognito.action.password.forgot › Ellaisys\Cognito\Http\Controllers\Auth\ForgotPasswordController@sendResetLinkEmail
-GET|HEAD  cognito/password/reset ...................................................................................................... cognito.form.password.reset
-POST      cognito/password/reset ............................. cognito.action.password.reset › Ellaisys\Cognito\Http\Controllers\Auth\ResetPasswordController@reset
-GET|HEAD  cognito/register .................................................................................................................. cognito.form.register
-POST      cognito/register .................................... cognito.action.register.submit › Ellaisys\Cognito\Http\Controllers\Auth\RegisterController@register
-GET|HEAD  cognito/register/resend-code .......................................................................................... cognito.form.register.resend_code
-POST      cognito/register/resend-code ................. cognito.action.register.resend_code › Ellaisys\Cognito\Http\Controllers\Auth\VerificationController@resend
-GET|HEAD  cognito/register/verify .................................................................................................... cognito.form.register.verify
-POST      cognito/register/verify ........................... cognito.action.register.verify › Ellaisys\Cognito\Http\Controllers\Auth\VerificationController@verify
-GET|POST  cognito/session/revalidate ................. cognito.action.session.revalidate › Ellaisys\Cognito\Http\Controllers\Auth\RefreshTokenController@revalidate
-POST      cognito/session/refresh .......................... cognito.action.session.refresh › Ellaisys\Cognito\Http\Controllers\Auth\RefreshTokenController@refresh
-GET|HEAD  cognito/user/changepassword ................................................................................................ cognito.form.change.password
-POST      cognito/user/changepassword .................... cognito.action.change.password › Ellaisys\Cognito\Http\Controllers\Auth\ConfirmPasswordController@confirm
-GET|HEAD  cognito/user/invite ............................................................................................................ cognito.form.user.invite
-POST      cognito/user/invite ..................................... cognito.action.invite.submit › Ellaisys\Cognito\Http\Controllers\Auth\RegisterController@invite
+| Method | Path (under `/cognito`) | Controller action / view | Laravel route name |
+|---|---|---|---|
+| GET | `/login` | Inline view: `cognito::pages.auth.login` | `cognito.form.login` |
+| POST | `/login` | `LoginController@login` | `cognito.action.login.submit` |
+| POST | `/login/auth-challenge` | `LoginController@actionChallenge` | `cognito.action.auth.challenge.submit` |
+| GET, POST | `/login/token/revalidate` | `RefreshTokenController@revalidate` | `cognito.action.session.revalidate` |
+| GET, POST | `/login/{step}` | Inline view: `cognito::pages.auth.login` | `cognito.form.login.step` |
+| GET | `/home` | Inline view: `cognito::home` | `cognito.home` |
+| POST | `/session/refresh` | `RefreshTokenController@refresh` | `cognito.action.session.refresh` |
+| POST | `/logout` | `LoginController@actionLogout` | `cognito.logout` |
+| POST | `/logout/forced` | `LoginController@actionLogoutForced` | `cognito.logout_forced` |
 
-// Web routes for MFA
-GET|HEAD  cognito/user/mfa/activate ................................ cognito.form.user.mfa.activate › Ellaisys\Cognito\Http\Controllers\Auth\MFAController@activate
-POST      cognito/user/mfa/deactivate ........................ cognito.action.user.mfa.deactivate › Ellaisys\Cognito\Http\Controllers\Auth\MFAController@deactivate
-POST      cognito/user/mfa/disable ...................................... cognito.action.mfa.disable › Ellaisys\Cognito\Http\Controllers\Auth\MFAController@disable
-POST      cognito/user/mfa/enable ......................................... cognito.action.mfa.enable › Ellaisys\Cognito\Http\Controllers\Auth\MFAController@enable
-POST      cognito/user/mfa/verify .................................. cognito.action.user.mfa.activate › Ellaisys\Cognito\Http\Controllers\Auth\MFAController@verify
+#### SRP Authentication
 
-// Web routes for Passkey (FIDO2 Security Keys)
-POST      cognito/user/passkey/start .................... cognito.action.user.passkey.start › Ellaisys\Cognito\Http\Controllers\Auth\WebAuthPasskeyController@start
-POST      cognito/user/passkey/complete ........... cognito.action.user.passkey.complete › Ellaisys\Cognito\Http\Controllers\Auth\WebAuthPasskeyController@complete
-DELETE    cognito/user/passkey ........................ cognito.action.user.passkey.delete › Ellaisys\Cognito\Http\Controllers\Auth\WebAuthPasskeyController@delete
-POST      cognito/login/passkey/challenge ....... cognito.action.auth.passkey.challenge › Ellaisys\Cognito\Http\Controllers\Auth\WebAuthPasskeyController@challenge
-```
+| Method | Path (under `/cognito`) | Controller action / view | Laravel route name |
+|---|---|---|---|
+| POST | `/login/srp` | `LoginController@loginSRP` | `cognito.action.auth.srp.challenge` |
 
+#### Passkey / FIDO2 Authentication
+
+| Method | Path (under `/cognito`) | Controller action / view | Laravel route name |
+|---|---|---|---|
+| POST | `/login/passkey/challenge` | `WebAuthPasskeyController@challenge` | `cognito.action.auth.passkey.challenge` |
+| POST | `/user/passkey/start` | `WebAuthPasskeyController@start` | `cognito.action.user.passkey.start` |
+| POST | `/user/passkey/complete` | `WebAuthPasskeyController@complete` | `cognito.action.user.passkey.complete` |
+| DELETE | `/user/passkey` | `WebAuthPasskeyController@delete` | `cognito.action.user.passkey.delete` |
+
+#### User Registration
+
+| Method | Path (under `/cognito`) | Controller action / view | Laravel route name |
+|---|---|---|---|
+| GET | `/register` | Inline view: `cognito::pages.auth.registers.register` | `cognito.form.register` |
+| POST | `/register` | `RegisterController@actionRegister` | `cognito.action.register.submit` |
+| GET | `/register/verify` | Inline view: `cognito::pages.auth.registers.verify` | `cognito.form.register.verify` |
+| POST | `/register/verify` | `VerificationController@verify` | `cognito.action.register.verify` |
+| GET | `/register/resend-code` | Inline view: `cognito::pages.auth.registers.resend` | `cognito.form.register.resend_code` |
+| POST | `/register/resend-code` | `VerificationController@resend` | `cognito.action.register.resend_code` |
+
+#### Password Management
+
+| Method | Path (under `/cognito`) | Controller action / view | Laravel route name |
+|---|---|---|---|
+| GET | `/password/forgot` | Inline view: `cognito::pages.auth.passwords.email` | `cognito.form.password.forgot` |
+| POST | `/password/forgot` | `ForgotPasswordController@sendResetLinkEmail` | `cognito.action.password.forgot` |
+| GET | `/password/reset` | Inline view: `cognito::pages.auth.passwords.reset` | `cognito.form.password.reset` |
+| POST | `/password/reset` | `ResetPasswordController@reset` | `cognito.action.password.reset` |
+| GET | `/user/changepassword` | `ConfirmPasswordController@showConfirmForm` | `cognito.form.change.password` |
+| POST | `/user/changepassword` | `ConfirmPasswordController@confirm` | `cognito.action.change.password` |
+
+#### Multi-Factor Authentication (MFA)
+
+| Method | Path (under `/cognito`) | Controller action / view | Laravel route name |
+|---|---|---|---|
+| GET | `/user/mfa/activate` | `MFAController@activate` | `cognito.form.user.mfa.activate` |
+| POST | `/user/mfa/verify` | `MFAController@verify` | `cognito.action.user.mfa.activate` |
+| POST | `/user/mfa/deactivate` | `MFAController@deactivate` | `cognito.action.user.mfa.deactivate` |
+| POST | `/user/mfa/enable` | `MFAController@enable` | `cognito.action.mfa.enable` |
+| POST | `/user/mfa/disable` | `MFAController@disable` | `cognito.action.mfa.disable` |
+
+#### User Management
+
+| Method | Path (under `/cognito`) | Controller action / view | Laravel route name |
+|---|---|---|---|
+| GET | `/user/invite` | Inline view: `cognito::pages.auth.invite` | `cognito.form.user.invite` |
+| POST | `/user/invite` | `RegisterController@actionInvite` | `cognito.action.invite.submit` |
+
+#### Device Authentication
+
+| Method | Path (under `/cognito`) | Controller action / view | Laravel route name |
+|---|---|---|---|
+| GET | `/user/device` | `DeviceController@list` | `cognito.form.user.device.list` |
+| POST | `/user/device` | `DeviceController@create` | `cognito.action.user.device.create` |
+| DELETE | `/user/device` | `DeviceController@delete` | `cognito.action.user.device.delete` |
+| PUT | `/user/device/{deviceKey}` | `DeviceController@update` | `cognito.action.user.device.update` |
 
 ## Web Views and Components
 
