@@ -1,7 +1,7 @@
 # **AWS Cognito Core Functionality**
 
 > [!NOTE]
-> Last Updated: <!-- AUTO:last_updated -->2027-01-02<!-- /AUTO:last_updated -->
+> Last Updated: <!-- AUTO:last_updated -->2027-01-01<!-- /AUTO:last_updated -->
 
 ## Contents
 - [Introduction](#introduction)
@@ -16,6 +16,14 @@
 
 
 ## Introduction
+
+This package provides a reusable integration between **Laravel and Amazon Cognito User Pools**, simplifying authentication and user management without requiring developers to implement every Cognito workflow from scratch.
+
+It includes reusable services, traits, controllers, routes, authentication guards, and middleware supporting user registration, authentication, password management, token handling, and session management.
+
+Applications can use the provided components or build custom workflows while retaining control over their application-specific user data, business logic, and authorization policies.
+
+This document covers the package's core functionality and configuration.
 
 
 ## Configurations
