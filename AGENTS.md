@@ -247,19 +247,45 @@ Only synchronize attributes that the application explicitly intends to manage th
 
 Do not assume a synchronization timing or default policy that has not been verified for the installed package version. Make the ownership and update policy explicit in the consuming application.
 
-## First-login walkthrough: Cognito identity to local Laravel user
+## Cognito identity lifecycle: registration, invitation, and sign-in
 
-Use this sequence to verify the identity hand-off in a conventional web/session integration. Adapt it when the application owns its controllers, routes, or user-provisioning workflow.
+The normal package-managed registration and invitation flows establish the local identity mapping. Sign-in then uses that mapping to resolve the local Laravel user and establish the appropriate authenticated context. Keep these as distinct stages when designing or troubleshooting an integration.
 
-1. **A user authenticates with Cognito.** The selected package workflow completes the applicable sign-in and challenge steps against the configured User Pool and App Client.
-2. **The package obtains the authenticated Cognito identity.** Verify the identity information returned by the installed package version. The Cognito `sub` is the stable external subject identifier to map; do not substitute an email address or assume that Cognito's identifier is the Laravel primary key.
-3. **Understand how the local user was created.** The package's standard registration and invitation workflows are different from signing in an already-existing Cognito user. When the package's `RegistersUsers` workflow successfully creates or invites the user in Cognito, it also calls `createUserInDatastore()` to create the corresponding local Laravel user. It maps the Cognito `UserSub` for self-registration, and maps the Cognito `sub` attribute returned by the invitation flow, when the configured user model exposes the package's `hasSubTrait()` support. Verify the configured provider/model and subject mapping; do not assume this mapping is applied when the model does not use the relevant trait. By contrast, a user created directly in Cognito or through another external process may have no corresponding local Laravel record. For that case, the package's guards resolve the local user by the configured Cognito subject and, by default, throw `NoLocalUserException` if no match exists. When `cognito.add_missing_local_user` is enabled, the shared guard logic attempts to fetch Cognito user attributes and create/update a local user using the configured model and attribute mapping. Inspect this setting and the selected workflow before deciding whether the application must implement first-login provisioning. Do not assume automatic provisioning is enabled or suitable for the application's user lifecycle.
-4. **The subject is associated with the local user.** Verify that the configured subject field (documented default: `sub`) is persisted on the intended local user. The migration adds a nullable indexed column, not a unique constraint. This is compatible with existing user tables and avoids imposing a potentially failing uniqueness migration on pre-existing data. The application should nevertheless prevent the same non-null Cognito subject from being linked to multiple local users; enforce that invariant in application logic or with a database constraint where the existing data and migration strategy permit it.
-5. **Laravel establishes the expected authenticated session or token context.** Confirm that the configured guard and provider resolve the intended local user. For session authentication, a matching local user must already exist when the guard processes the Cognito claim; subsequent requests should resolve that same user.
-6. **Application authorization is evaluated separately.** Apply the application's policies, roles, tenant membership, and access rules; a valid Cognito identity alone does not grant application permissions.
-7. **Verify lifecycle cases.** Test first login, repeat login, an unknown or unlinked subject, an existing local account with a conflicting identity attribute, disabled/deleted Cognito users, and logout/session expiry as relevant to the application's policy.
+### Registration and invitation create the local identity mapping
 
-Do not assume the exact order of local-user creation, subject persistence, attribute synchronization, or session establishment from this guide. Those details can vary by workflow and package version. Inspect the installed controllers, guards, model trait, services, and configuration, then verify the observed sequence in the consuming application before relying on it.
+When the package's standard `RegistersUsers` workflow successfully registers a user with Cognito, it also calls `createUserInDatastore()` to create the corresponding local Laravel user record. The self-registration flow persists the Cognito `UserSub` in the configured local subject field.
+
+The package's invitation flow follows the same overall principle: after successfully inviting/creating the Cognito user, it creates the corresponding local Laravel user record and maps the Cognito `sub` attribute returned by the invitation flow into the configured subject field.
+
+This mapping is performed by the package's standard registration/invitation code when the configured user model exposes the package's `hasSubTrait()` support (normally by using `CognitoAuthenticatable`). Verify the actual configured provider, model, schema, and trait. Do not assume the subject is persisted automatically if the application uses a custom model or has omitted that support.
+
+### Sign-in resolves the local user by the Cognito `sub`
+
+On sign-in, Cognito authenticates the user and the package obtains the authenticated Cognito subject (`sub`). The package uses that subject, through the configured subject field (default: `sub`), to find the corresponding local Laravel user. It is this local user that Laravel authenticates; the Cognito subject is the mapping key, not the Laravel primary key.
+
+The selected guard determines the resulting authenticated context:
+
+- **Web/session authentication:** `CognitoSessionGuard` resolves the local user using the Cognito subject and establishes the Laravel authenticated session.
+- **Token/API authentication:** `CognitoTokenGuard` validates the Cognito token, resolves the local user using the token claim's `sub`, and makes that local user available as the authenticated API user.
+
+Do not describe this as registration or user creation happening on every sign-in. In the normal package-managed lifecycle, registration or invitation has already created the local user and stored the subject mapping; sign-in uses that existing mapping.
+
+### Users created outside the package registration/invitation flows
+
+A user created directly in Cognito or through another external process may not have a corresponding local Laravel record or subject mapping. In that case, the package's guards cannot resolve the local user by `sub` and, by default, raise `NoLocalUserException`. When `cognito.add_missing_local_user` is enabled, the shared guard logic attempts to fetch Cognito user attributes and create/update a local user using the configured model and attribute mapping. Inspect this setting and the application's account lifecycle before relying on that optional behaviour.
+
+### Verify the complete lifecycle
+
+1. Confirm that successful package-managed self-registration creates the Cognito user and the corresponding local Laravel user, with the Cognito `UserSub` stored in the configured subject field.
+2. Confirm that successful package-managed invitation creates the Cognito user and the corresponding local Laravel user, with the returned Cognito `sub` stored in that field.
+3. Confirm that sign-in obtains the Cognito `sub` and resolves the intended local user using that value.
+4. Confirm that the configured guard establishes the appropriate Laravel session or authenticated API/token context for that local user.
+5. Test repeat sign-in, unknown or unlinked subjects, externally created Cognito users, conflicting identity mappings, disabled/deleted Cognito users, and logout/session or token expiry as relevant.
+6. Apply the application's policies, roles, tenant membership, and access rules separately; a valid Cognito identity does not by itself grant application permissions.
+
+The package migration adds a nullable indexed subject column (default: `sub`), not a unique constraint. This is compatible with existing user tables and avoids imposing a potentially failing uniqueness migration on pre-existing data. The application should nevertheless prevent the same non-null Cognito subject from being linked to multiple local users; enforce that invariant in application logic or with a database constraint where the existing data and migration strategy permit it.
+
+If the application owns registration/invitation or sign-in controllers, or uses a custom user model, inspect the installed implementation and preserve this identity lifecycle explicitly. Verify the actual sequence for the installed package version rather than assuming behaviour from this guide.
 
 ## 5. Choose the routes, controllers, and views integration model
 
