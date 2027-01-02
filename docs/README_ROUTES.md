@@ -89,10 +89,10 @@ The validations are built in and API response format is standardized.
 
 | Method | Path (under `/api/cognito`) | Controller action | Authentication |
 |---|---|---|---|
-| GET, HEAD | `/login/passkey/challenge` | `WebAuthPasskeyController@challenge` | Public |
+| GET | `/login/passkey/challenge` | `WebAuthPasskeyController@challenge` | Public |
 | POST | `/login/passkey/challenge` | `WebAuthPasskeyController@challenge` | Public |
-| GET, HEAD | `/login/passkey/challenge/{challengeName}` | `WebAuthPasskeyController@challenge` | Public |
-| GET, HEAD | `/user/passkey/start` | `WebAuthPasskeyController@start` | `aws-cognito` |
+| GET | `/login/passkey/challenge/{challengeName}` | `WebAuthPasskeyController@challenge` | Public |
+| GET | `/user/passkey/start` | `WebAuthPasskeyController@start` | `aws-cognito` |
 | POST | `/user/passkey/complete` | `WebAuthPasskeyController@complete` | `aws-cognito` |
 | DELETE | `/user/passkey` | `WebAuthPasskeyController@delete` | `aws-cognito` |
 
@@ -116,9 +116,7 @@ The validations are built in and API response format is standardized.
 
 | Method | Path (under `/api/cognito`) | Controller action | Authentication |
 |---|---|---|---|
-| POST | `/mfa/enable` | `MFAController@enable` | `aws-cognito` |
-| POST | `/mfa/disable` | `MFAController@disable` | `aws-cognito` |
-| GET, HEAD | `/user/mfa/activate` | `MFAController@activate` | `aws-cognito` |
+| GET | `/user/mfa/activate` | `MFAController@activate` | `aws-cognito` |
 | POST | `/user/mfa/activate/{code}` | `MFAController@verify` | `aws-cognito` |
 | POST | `/user/mfa/deactivate` | `MFAController@deactivate` | `aws-cognito` |
 | POST | `/user/mfa/enable` | `MFAController@enable` | `aws-cognito` |
@@ -129,13 +127,13 @@ The validations are built in and API response format is standardized.
 | Method | Path (under `/api/cognito`) | Controller action | Authentication |
 |---|---|---|---|
 | POST | `/user/invite` | `RegisterController@actionInvite` | `aws-cognito` |
-| GET, HEAD | `/user/profile` | `UserController@actionGetRemoteUser` | `aws-cognito` |
+| GET | `/user/profile` | `UserController@actionGetRemoteUser` | `aws-cognito` |
 
 #### Device Authentication
 
 | Method | Path (under `/api/cognito`) | Controller action | Authentication |
 |---|---|---|---|
-| GET, HEAD | `/device` | `DeviceController@list` | `aws-cognito` |
+| GET | `/device` | `DeviceController@list` | `aws-cognito` |
 | POST | `/device` | `DeviceController@create` | `aws-cognito` |
 | PUT | `/device/{deviceKey}` | `DeviceController@update` | `aws-cognito` |
 | DELETE | `/device/{deviceKey}` | `DeviceController@delete` | `aws-cognito` |
@@ -145,12 +143,12 @@ The validations are built in and API response format is standardized.
 
 | Method | Path (under `/cognito`) | Controller action / view | Laravel route name |
 |---|---|---|---|
-| GET, HEAD | `/login` | Inline view: `cognito::pages.auth.login` | `cognito.form.login` |
+| GET | `/login` | Inline view: `cognito::pages.auth.login` | `cognito.form.login` |
 | POST | `/login` | `LoginController@login` | `cognito.action.login.submit` |
 | POST | `/login/auth-challenge` | `LoginController@actionChallenge` | `cognito.action.auth.challenge.submit` |
-| GET, POST, HEAD | `/login/token/revalidate` | `RefreshTokenController@revalidate` | `cognito.action.session.revalidate` |
-| GET, POST, HEAD | `/login/{step}` | Inline view: `cognito::pages.auth.login` | `cognito.form.login.step` |
-| GET, HEAD | `/home` | Inline view: `cognito::home` | `cognito.home` |
+| GET, POST | `/login/token/revalidate` | `RefreshTokenController@revalidate` | `cognito.action.session.revalidate` |
+| GET, POST | `/login/{step}` | Inline view: `cognito::pages.auth.login` | `cognito.form.login.step` |
+| GET | `/home` | Inline view: `cognito::home` | `cognito.home` |
 | POST | `/session/refresh` | `RefreshTokenController@refresh` | `cognito.action.session.refresh` |
 | POST | `/logout` | `LoginController@actionLogout` | `cognito.logout` |
 | POST | `/logout/forced` | `LoginController@actionLogoutForced` | `cognito.logout_forced` |
@@ -174,29 +172,29 @@ The validations are built in and API response format is standardized.
 
 | Method | Path (under `/cognito`) | Controller action / view | Laravel route name |
 |---|---|---|---|
-| GET, HEAD | `/register` | Inline view: `cognito::pages.auth.registers.register` | `cognito.form.register` |
+| GET | `/register` | Inline view: `cognito::pages.auth.registers.register` | `cognito.form.register` |
 | POST | `/register` | `RegisterController@actionRegister` | `cognito.action.register.submit` |
-| GET, HEAD | `/register/verify` | Inline view: `cognito::pages.auth.registers.verify` | `cognito.form.register.verify` |
+| GET | `/register/verify` | Inline view: `cognito::pages.auth.registers.verify` | `cognito.form.register.verify` |
 | POST | `/register/verify` | `VerificationController@verify` | `cognito.action.register.verify` |
-| GET, HEAD | `/register/resend-code` | Inline view: `cognito::pages.auth.registers.resend` | `cognito.form.register.resend_code` |
+| GET | `/register/resend-code` | Inline view: `cognito::pages.auth.registers.resend` | `cognito.form.register.resend_code` |
 | POST | `/register/resend-code` | `VerificationController@resend` | `cognito.action.register.resend_code` |
 
 #### Password Management
 
 | Method | Path (under `/cognito`) | Controller action / view | Laravel route name |
 |---|---|---|---|
-| GET, HEAD | `/password/forgot` | Inline view: `cognito::pages.auth.passwords.email` | `cognito.form.password.forgot` |
+| GET | `/password/forgot` | Inline view: `cognito::pages.auth.passwords.email` | `cognito.form.password.forgot` |
 | POST | `/password/forgot` | `ForgotPasswordController@sendResetLinkEmail` | `cognito.action.password.forgot` |
-| GET, HEAD | `/password/reset` | Inline view: `cognito::pages.auth.passwords.reset` | `cognito.form.password.reset` |
+| GET | `/password/reset` | Inline view: `cognito::pages.auth.passwords.reset` | `cognito.form.password.reset` |
 | POST | `/password/reset` | `ResetPasswordController@reset` | `cognito.action.password.reset` |
-| GET, HEAD | `/user/changepassword` | `ConfirmPasswordController@showConfirmForm` | `cognito.form.change.password` |
+| GET | `/user/changepassword` | `ConfirmPasswordController@showConfirmForm` | `cognito.form.change.password` |
 | POST | `/user/changepassword` | `ConfirmPasswordController@confirm` | `cognito.action.change.password` |
 
 #### Multi-Factor Authentication (MFA)
 
 | Method | Path (under `/cognito`) | Controller action / view | Laravel route name |
 |---|---|---|---|
-| GET, HEAD | `/user/mfa/activate` | `MFAController@activate` | `cognito.form.user.mfa.activate` |
+| GET | `/user/mfa/activate` | `MFAController@activate` | `cognito.form.user.mfa.activate` |
 | POST | `/user/mfa/verify` | `MFAController@verify` | `cognito.action.user.mfa.activate` |
 | POST | `/user/mfa/deactivate` | `MFAController@deactivate` | `cognito.action.user.mfa.deactivate` |
 | POST | `/user/mfa/enable` | `MFAController@enable` | `cognito.action.mfa.enable` |
@@ -206,14 +204,14 @@ The validations are built in and API response format is standardized.
 
 | Method | Path (under `/cognito`) | Controller action / view | Laravel route name |
 |---|---|---|---|
-| GET, HEAD | `/user/invite` | Inline view: `cognito::pages.auth.invite` | `cognito.form.user.invite` |
+| GET | `/user/invite` | Inline view: `cognito::pages.auth.invite` | `cognito.form.user.invite` |
 | POST | `/user/invite` | `RegisterController@actionInvite` | `cognito.action.invite.submit` |
 
 #### Device Authentication
 
 | Method | Path (under `/cognito`) | Controller action / view | Laravel route name |
 |---|---|---|---|
-| GET, HEAD | `/user/device` | `DeviceController@list` | `cognito.form.user.device.list` |
+| GET | `/user/device` | `DeviceController@list` | `cognito.form.user.device.list` |
 | POST | `/user/device` | `DeviceController@create` | `cognito.action.user.device.create` |
 | DELETE | `/user/device` | `DeviceController@delete` | `cognito.action.user.device.delete` |
 | PUT | `/user/device/{deviceKey}` | `DeviceController@update` | `cognito.action.user.device.update` |

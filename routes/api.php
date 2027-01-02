@@ -92,12 +92,6 @@ Route::group([
             Route::put('/forced', 'actionLogoutForced');
         });
 
-        //Route group for MFA
-        Route::group(['prefix' => 'mfa', 'controller' => MFAController::class], function() {
-            Route::post('/enable', 'enable');
-            Route::post('/disable', 'disable');
-        });
-
         //Route for refresh token
         Route::post('/token/refresh', [RefreshTokenController::class, 'refresh']);
 
