@@ -272,7 +272,7 @@ Do not describe this as registration or user creation happening on every sign-in
 
 ### Users created outside the package registration/invitation flows
 
-A user created directly in Cognito or through another external process may not have a corresponding local Laravel record or subject mapping. In that case, the package's guards cannot resolve the local user by `sub` and, by default, raise `NoLocalUserException`. When `cognito.add_missing_local_user` is enabled, the shared guard logic attempts to fetch Cognito user attributes and create/update a local user using the configured model and attribute mapping. Inspect this setting and the application's account lifecycle before relying on that optional behaviour.
+A user created directly in Cognito or through another external process may not have a local Laravel record mapped to their `sub`. During sign-in through either guard, a missing mapping raises `NoLocalUserException` by default. If `cognito.add_missing_local_user` is enabled, the sign-in flow attempts to provision a local user from Cognito attributes using the configured model and attribute mapping. This option does not apply when the token guard authenticates an incoming bearer token: if the subject lookup finds no local user, the guard returns no authenticated user.
 
 ### Verify the complete lifecycle
 
