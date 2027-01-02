@@ -40,23 +40,17 @@ The package allows some configurations, which can be set in the .env file. The d
 
 ```env
 # Enable self registration for users
-# Optional - default value is true. 
-AWS_COGNITO_REGISTRATION_ENABLED=true
+AWS_COGNITO_REGISTRATION_ENABLED=true # Optional — default value is true
 
 # Configuration for user group assignment for registered or invited users.
-# Optional - default value is null. 
-AWS_COGNITO_DEFAULT_USER_GROUP="Customers"
+AWS_COGNITO_DEFAULT_USER_GROUP="Customers" # Optional — default value is null
 
-# Optional - default value is true. 
-AWS_COGNITO_FORCE_NEW_USER_PASSWORD=true
-# Optional - default value is false. 
-AWS_COGNITO_PASSWORD_UNCOMPROMISED_CHECK=true
+AWS_COGNITO_FORCE_NEW_USER_PASSWORD=true # Optional — default value is true
+AWS_COGNITO_PASSWORD_UNCOMPROMISED_CHECK=true # Optional — default value is false
 
 # Configuration for user invitation only
-# Optional - default value is null. 
-AWS_COGNITO_NEW_USER_MESSAGE_ACTION="SUPPRESS"
-# Optional - default value is false. 
-AWS_COGNITO_FORCE_NEW_USER_EMAIL_VERIFIED=true
+AWS_COGNITO_NEW_USER_MESSAGE_ACTION="SUPPRESS" # Optional — default value is null
+AWS_COGNITO_FORCE_NEW_USER_EMAIL_VERIFIED=true # Optional — default value is false
 ```
 
 The package provides support for enforcing the AWS Cognito password policy, including checks for minimum and maximum length, case requirements, numbers, symbols, and uncompromised passwords. The behavior of the uncompromised password check can be controlled using the `AWS_COGNITO_PASSWORD_UNCOMPROMISED_CHECK` environment key. This allows you to enable or disable the uncompromised password check as per your application's security requirements.
