@@ -266,7 +266,7 @@ On sign-in, Cognito authenticates the user and the package obtains the authentic
 The selected guard determines the resulting authenticated context:
 
 - **Web/session authentication:** `CognitoSessionGuard` resolves the local user using the Cognito subject and establishes the Laravel authenticated session.
-- **Token/API authentication:** `CognitoTokenGuard` validates the Cognito token, resolves the local user using the token claim's `sub`, and makes that local user available as the authenticated API user.
+- **Token/API authentication:** On subsequent API requests, `CognitoTokenGuard` validates the presented Cognito token and requires its claim in the package's token store. It uses the stored claim's `sub` to resolve the local Laravel user. A valid Cognito token without a stored claim is not sufficient.
 
 Do not describe this as registration or user creation happening on every sign-in. In the normal package-managed lifecycle, registration or invitation has already created the local user and stored the subject mapping; sign-in uses that existing mapping.
 
