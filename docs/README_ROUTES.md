@@ -121,6 +121,8 @@ The validations are built in and API response format is standardized.
 | POST | `/user/mfa/deactivate` | `MFAController@deactivate` | `aws-cognito` |
 | POST | `/user/mfa/enable` | `MFAController@enable` | `aws-cognito` |
 | POST | `/user/mfa/disable` | `MFAController@disable` | `aws-cognito` |
+| POST | `/mfa/enable` | `MFAController@enable` | `aws-cognito` |
+| POST | `/mfa/disable` | `MFAController@disable` | `aws-cognito` |
 
 #### User Management
 
