@@ -94,7 +94,7 @@ The package provides you with a trait that makes the registration process very s
 
 You will need to configure the AWS Cognito User Pool to allow [Self Registration](COGNITOCONFIG.md#step-11-sign-up-settings). If this is not enabled, then the users will have to be created by an administrator by inviting them to the application.
 
-Also, you will need to configure the `AWS_COGNITO_REGISTRATION_ENABLED` key in the environment file to **true** to allow self registration. The default value is set to true. Refer to the [Laravel Configurations](#laravel-configurations) section for more details.
+The package enables self-registration by default. To disable it in Laravel, set `AWS_COGNITO_REGISTRATION_ENABLED=false` in your `.env` file. See [Laravel Configurations](#laravel-configurations) for more details.
 
 After the user is successfully registered, the status of the user is `UNCONFIRMED` and email is `UNVERIFIED`. A verification email is sent to the user's email and/or phone number.
 
