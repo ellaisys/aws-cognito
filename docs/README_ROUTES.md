@@ -151,8 +151,8 @@ The Web routes are grouped by functionality. Each entry identifies the controlle
 | GET | `/login` | Inline view: `cognito::pages.auth.login` | `cognito.form.login` |
 | POST | `/login` | `LoginController@login` | `cognito.action.login.submit` |
 | POST | `/login/auth-challenge` | `LoginController@actionChallenge` | `cognito.action.auth.challenge.submit` |
-| GET|POST | `/login/token/revalidate` | `RefreshTokenController@revalidate` | `cognito.action.session.revalidate` |
-| GET|POST | `/login/{step}` | Inline view: `cognito::pages.auth.login` | `cognito.form.login.step` |
+| GET, POST | `/login/token/revalidate` | `RefreshTokenController@revalidate` | `cognito.action.session.revalidate` |
+| GET, POST | `/login/{step}` | Inline view: `cognito::pages.auth.login` | `cognito.form.login.step` |
 | GET | `/home` | Inline view: `cognito::home` | `cognito.home` |
 | POST | `/session/refresh` | `RefreshTokenController@refresh` | `cognito.action.session.refresh` |
 | POST | `/logout` | `LoginController@actionLogout` | `cognito.logout` |
