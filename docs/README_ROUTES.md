@@ -139,6 +139,8 @@ The validations are built in and API response format is standardized.
 | DELETE | `/device/{deviceKey}` | `DeviceController@delete` | `aws-cognito` |
 
 
+### *Web Routes*
+
 #### Basic Authentication
 
 | Method | Path (under `/cognito`) | Controller action / view | Laravel route name |
