@@ -170,7 +170,7 @@ For a vanilla application, start by evaluating the package's preconfigured web r
 If the defaults meet the requirements, use them. If the application needs custom behaviour or presentation, publish and customize the documented controllers or views. If it needs full ownership, independently opt out of package routes and/or views from the consuming application's `AppServiceProvider`:
 
 ```php
-use Ellaisys\\Cognito\\AwsCognito;
+use Ellaisys\Cognito\AwsCognito;
 
 public function register(): void
 {
@@ -284,7 +284,7 @@ Do not publish files simply because they are available. Publishing creates appli
 For advanced integrations that need application-owned endpoints or presentation, the package provides independent opt-out methods:
 
 ```php
-use Ellaisys\\Cognito\\AwsCognito;
+use Ellaisys\Cognito\AwsCognito;
 
 public function register(): void
 {
