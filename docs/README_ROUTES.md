@@ -204,8 +204,8 @@ The Web routes are grouped by functionality. Each entry identifies the controlle
 | GET | `/user/mfa/activate` | `MFAController@activate` | `cognito.form.user.mfa.activate` |
 | POST | `/user/mfa/verify` | `MFAController@verify` | `cognito.action.user.mfa.activate` |
 | POST | `/user/mfa/deactivate` | `MFAController@deactivate` | `cognito.action.user.mfa.deactivate` |
-| POST | `/user/mfa/enable` | `MFAController@enable` | `cognito.action.mfa.enable` |
-| POST | `/user/mfa/disable` | `MFAController@disable` | `cognito.action.mfa.disable` |
+| POST | `/mfa/enable` | `MFAController@enable` | `cognito.action.mfa.enable` |
+| POST | `/mfa/disable` | `MFAController@disable` | `cognito.action.mfa.disable` |
 
 #### User Management
 
