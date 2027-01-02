@@ -159,7 +159,7 @@ Before adding or changing an alias:
 
 - Check the installed release's `config/cognito.php`, especially `middleware_aliases`.
 - Check whether the application has published or overridden the package configuration.
-- Register an alias manually only when the application's configuration intentionally replaces or disables the package-provided alias, or when a different/custom alias is required.
+- Keep the `aws-cognito` alias when using the package middleware or its preconfigured routes. If your configuration removed it, restore it in `cognito.middleware_aliases` or register it manually under the same name. If you need a different authentication alias, use application-owned middleware and either add its alias to `cognito.middleware_aliases` or register it manually.
 
 Apply the middleware only to routes that require authentication; do not assume every route should be protected by Cognito middleware. See [README_CONFIG.md](docs/README_CONFIG.md) for configuration details.
 
