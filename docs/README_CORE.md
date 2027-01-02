@@ -1,7 +1,7 @@
 # **AWS Cognito Core Functionality**
 
 > [!NOTE]
-> Last Updated: <!-- AUTO:last_updated -->2027-01-01<!-- /AUTO:last_updated -->
+> Last Updated: <!-- AUTO:last_updated -->2027-01-02<!-- /AUTO:last_updated -->
 
 ## Contents
 - [Introduction](#introduction)
