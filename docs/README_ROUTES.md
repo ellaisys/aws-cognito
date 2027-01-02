@@ -61,86 +61,111 @@ php artisan vendor:publish --provider="Ellaisys\Cognito\Providers\AwsCognitoServ
 
 ### *API Routes*
 
-The Web and API routes that are wired to the same Controller, making it easy for users to implement. The API returns standardized JSON response and the response format is consistent across all API endpoints.
+The API and web route groups expose related authentication workflows, but their HTTP methods, paths, and controller actions are not identical. The lists below reflect the package route definitions. They show the default prefixes; change them with `AWS_COGNITO_API_PREFIX` and `AWS_COGNITO_WEB_PREFIX` as needed.
 
 The validations are built in and API response format is standardized.
 
 > [!IMPORTANT]
 > It is recommended to use the request headers have `content-type` and `accept` as **application/json**. This will ensure that the API response is in JSON format.
 
-```php
+```text
+# Default API prefix: /api/cognito
+# The API prefix is configurable with AWS_COGNITO_API_PREFIX.
 
-    POST      api/cognito/login ................................................... Ellaisys\Cognito\Http\Controllers\Auth\LoginController@login
-    POST      api/cognito/login/challenge ..................................... Ellaisys\Cognito\Http\Controllers\Auth\LoginController@challenge
-    PUT       api/cognito/logout ................................................. Ellaisys\Cognito\Http\Controllers\Auth\LoginController@logout
-    PUT       api/cognito/logout/forced .................................... Ellaisys\Cognito\Http\Controllers\Auth\LoginController@logoutForced
-    POST      api/cognito/password/forgot ................... Ellaisys\Cognito\Http\Controllers\Auth\ForgotPasswordController@sendResetLinkEmail
-    POST      api/cognito/password/reset .................................. Ellaisys\Cognito\Http\Controllers\Auth\ResetPasswordController@reset
-    POST      api/cognito/register .......................................... Ellaisys\Cognito\Http\Controllers\Auth\RegisterController@register
-    POST      api/cognito/token/revalidate ............................ Ellaisys\Cognito\Http\Controllers\Auth\RefreshTokenController@revalidate
-    POST      api/cognito/token/refresh .................................. Ellaisys\Cognito\Http\Controllers\Auth\RefreshTokenController@refresh
-    POST      api/cognito/user/changepassword ......................... Ellaisys\Cognito\Http\Controllers\Auth\ConfirmPasswordController@confirm
-    POST      api/cognito/user/invite ................................... Ellaisys\Cognito\Http\Controllers\Auth\RegisterController@actionInvite
-    GET|HEAD  api/cognito/user/profile ................................ Ellaisys\Cognito\Http\Controllers\Api\UserController@actionGetRemoteUser
-    
-    // API routes for MFA
-    GET|HEAD  api/cognito/user/mfa/activate ...................................... Ellaisys\Cognito\Http\Controllers\Auth\MFAController@activate
-    POST      api/cognito/user/mfa/activate/{code} ................................. Ellaisys\Cognito\Http\Controllers\Auth\MFAController@verify
-    POST      api/cognito/user/mfa/deactivate .................................. Ellaisys\Cognito\Http\Controllers\Auth\MFAController@deactivate
-    POST      api/cognito/mfa/disable ............................................. Ellaisys\Cognito\Http\Controllers\Auth\MFAController@disable
-    POST      api/cognito/mfa/enable ............................................... Ellaisys\Cognito\Http\Controllers\Auth\MFAController@enable
+POST      /register
+POST      /register/verify
+POST      /register/resend-code
 
-    // API routes for Passkey (FIDO2 Security Keys)
-    GET|HEAD  api/cognito/user/passkey/start ............................. Ellaisys\Cognito\Http\Controllers\Auth\WebAuthPasskeyController@start
-    POST      api/cognito/user/passkey/complete ....................... Ellaisys\Cognito\Http\Controllers\Auth\WebAuthPasskeyController@complete
-    DELETE    api/cognito/user/passkey .................................. Ellaisys\Cognito\Http\Controllers\Auth\WebAuthPasskeyController@delete
-    GET|HEAD  api/cognito/login/passkey/challenge .................... Ellaisys\Cognito\Http\Controllers\Auth\WebAuthPasskeyController@challenge
-    POST      api/cognito/login/passkey/challenge .................... Ellaisys\Cognito\Http\Controllers\Auth\WebAuthPasskeyController@challenge
-    GET|HEAD  api/cognito/login/passkey/challenge/{challengeName} .... Ellaisys\Cognito\Http\Controllers\Auth\WebAuthPasskeyController@challenge
+POST      /login
+POST      /login/srp
+POST      /login/challenge
+GET       /login/passkey/challenge
+GET       /login/passkey/challenge/{challengeName}
+POST      /login/passkey/challenge
 
+POST      /password/forgot
+POST      /password/reset
+POST      /token/revalidate
+
+# Authenticated routes (aws-cognito middleware)
+POST      /user/invite
+POST      /user/changepassword
+GET       /user/profile
+
+GET       /user/mfa/activate
+POST      /user/mfa/activate/{code}
+POST      /user/mfa/deactivate
+POST      /user/mfa/enable
+POST      /user/mfa/disable
+
+GET       /user/passkey/start
+POST      /user/passkey/complete
+DELETE    /user/passkey
+
+PUT       /logout
+PUT       /logout/forced
+POST      /token/refresh
+
+GET       /device
+POST      /device
+PUT       /device/{deviceKey}
+DELETE    /device/{deviceKey}
 ```
 
 
 ### *Web Routes*
 
-The web routes that are wired via the Controllers, making it easy for users to implement. The validations are built in and response is wired to blade views. The views can be 
+The web routes are wired to the package controllers and Blade views. The routes below reflect the default web prefix and route definitions. The views can be 
 
-```php
-GET|HEAD  cognito/home ............................................................................................................................... cognito.home
-GET|HEAD  cognito/login ........................................................................................................................ cognito.form.login
-POST      cognito/login ................................................ cognito.action.login.submit › Ellaisys\Cognito\Http\Controllers\Auth\LoginController@login
-POST      cognito/login/auth-challenge .............. cognito.action.auth.challenge.submit › Ellaisys\Cognito\Http\Controllers\Auth\LoginController@actionChallenge
-POST      cognito/logout ........................................................... cognito.logout › Ellaisys\Cognito\Http\Controllers\Auth\LoginController@logout
-POST      cognito/logout/forced ....................................... cognito.logout_forced › Ellaisys\Cognito\Http\Controllers\Auth\LoginController@logoutForced
-GET|HEAD  cognito/password/forgot .................................................................................................... cognito.form.password.forgot
-POST      cognito/password/forgot ............. cognito.action.password.forgot › Ellaisys\Cognito\Http\Controllers\Auth\ForgotPasswordController@sendResetLinkEmail
-GET|HEAD  cognito/password/reset ...................................................................................................... cognito.form.password.reset
-POST      cognito/password/reset ............................. cognito.action.password.reset › Ellaisys\Cognito\Http\Controllers\Auth\ResetPasswordController@reset
-GET|HEAD  cognito/register .................................................................................................................. cognito.form.register
-POST      cognito/register .................................... cognito.action.register.submit › Ellaisys\Cognito\Http\Controllers\Auth\RegisterController@register
-GET|HEAD  cognito/register/resend-code .......................................................................................... cognito.form.register.resend_code
-POST      cognito/register/resend-code ................. cognito.action.register.resend_code › Ellaisys\Cognito\Http\Controllers\Auth\VerificationController@resend
-GET|HEAD  cognito/register/verify .................................................................................................... cognito.form.register.verify
-POST      cognito/register/verify ........................... cognito.action.register.verify › Ellaisys\Cognito\Http\Controllers\Auth\VerificationController@verify
-GET|POST  cognito/session/revalidate ................. cognito.action.session.revalidate › Ellaisys\Cognito\Http\Controllers\Auth\RefreshTokenController@revalidate
-POST      cognito/session/refresh .......................... cognito.action.session.refresh › Ellaisys\Cognito\Http\Controllers\Auth\RefreshTokenController@refresh
-GET|HEAD  cognito/user/changepassword ................................................................................................ cognito.form.change.password
-POST      cognito/user/changepassword .................... cognito.action.change.password › Ellaisys\Cognito\Http\Controllers\Auth\ConfirmPasswordController@confirm
-GET|HEAD  cognito/user/invite ............................................................................................................ cognito.form.user.invite
-POST      cognito/user/invite ..................................... cognito.action.invite.submit › Ellaisys\Cognito\Http\Controllers\Auth\RegisterController@invite
+```text
+# Default web prefix: /cognito
+# The web prefix is configurable with AWS_COGNITO_WEB_PREFIX.
 
-// Web routes for MFA
-GET|HEAD  cognito/user/mfa/activate ................................ cognito.form.user.mfa.activate › Ellaisys\Cognito\Http\Controllers\Auth\MFAController@activate
-POST      cognito/user/mfa/deactivate ........................ cognito.action.user.mfa.deactivate › Ellaisys\Cognito\Http\Controllers\Auth\MFAController@deactivate
-POST      cognito/user/mfa/disable ...................................... cognito.action.mfa.disable › Ellaisys\Cognito\Http\Controllers\Auth\MFAController@disable
-POST      cognito/user/mfa/enable ......................................... cognito.action.mfa.enable › Ellaisys\Cognito\Http\Controllers\Auth\MFAController@enable
-POST      cognito/user/mfa/verify .................................. cognito.action.user.mfa.activate › Ellaisys\Cognito\Http\Controllers\Auth\MFAController@verify
+GET       /register
+POST      /register
+GET       /register/verify
+POST      /register/verify
+GET       /register/resend-code
+POST      /register/resend-code
 
-// Web routes for Passkey (FIDO2 Security Keys)
-POST      cognito/user/passkey/start .................... cognito.action.user.passkey.start › Ellaisys\Cognito\Http\Controllers\Auth\WebAuthPasskeyController@start
-POST      cognito/user/passkey/complete ........... cognito.action.user.passkey.complete › Ellaisys\Cognito\Http\Controllers\Auth\WebAuthPasskeyController@complete
-DELETE    cognito/user/passkey ........................ cognito.action.user.passkey.delete › Ellaisys\Cognito\Http\Controllers\Auth\WebAuthPasskeyController@delete
-POST      cognito/login/passkey/challenge ....... cognito.action.auth.passkey.challenge › Ellaisys\Cognito\Http\Controllers\Auth\WebAuthPasskeyController@challenge
+GET       /password/forgot
+POST      /password/forgot
+GET       /password/reset
+POST      /password/reset
+
+GET       /login
+POST      /login
+POST      /login/srp
+POST      /login/auth-challenge
+GET|POST  /login/token/revalidate
+GET|POST  /login/{step}
+POST      /login/passkey/challenge
+
+# Authenticated routes (aws-cognito middleware)
+GET       /home
+POST      /session/refresh
+POST      /logout
+POST      /logout/forced
+
+GET       /user/changepassword
+POST      /user/changepassword
+GET       /user/invite
+POST      /user/invite
+
+GET       /user/mfa/activate
+POST      /user/mfa/verify
+POST      /user/mfa/deactivate
+POST      /user/mfa/enable
+POST      /user/mfa/disable
+
+POST      /user/passkey/start
+POST      /user/passkey/complete
+DELETE    /user/passkey
+
+GET       /user/device
+POST      /user/device
+PUT       /user/device/{deviceKey}
+DELETE    /user/device
 ```
 
 
