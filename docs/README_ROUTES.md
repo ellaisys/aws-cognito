@@ -61,112 +61,90 @@ php artisan vendor:publish --provider="Ellaisys\Cognito\Providers\AwsCognitoServ
 
 ### *API Routes*
 
-The API and web route groups expose related authentication workflows, but their HTTP methods, paths, and controller actions are not identical. The lists below reflect the package route definitions. They show the default prefixes; change them with `AWS_COGNITO_API_PREFIX` and `AWS_COGNITO_WEB_PREFIX` as needed.
+The tables below map each HTTP method and path to its package controller action. For web routes, they also include the Laravel route name (including the package's `cognito.` name prefix). GET routes that return a Blade page directly are identified as inline views. The paths are relative to the default prefixes; change them with `AWS_COGNITO_API_PREFIX` and `AWS_COGNITO_WEB_PREFIX` as needed. API routes do not define Laravel route names in the package route file.
 
 The validations are built in and API response format is standardized.
 
 > [!IMPORTANT]
 > It is recommended to use the request headers have `content-type` and `accept` as **application/json**. This will ensure that the API response is in JSON format.
 
-```text
-# Default API prefix: /api/cognito
-# The API prefix is configurable with AWS_COGNITO_API_PREFIX.
-
-POST      /register
-POST      /register/verify
-POST      /register/resend-code
-
-POST      /login
-POST      /login/srp
-POST      /login/challenge
-GET       /login/passkey/challenge
-GET       /login/passkey/challenge/{challengeName}
-POST      /login/passkey/challenge
-
-POST      /password/forgot
-POST      /password/reset
-POST      /token/revalidate
-
-# Authenticated routes (aws-cognito middleware)
-POST      /user/invite
-POST      /user/changepassword
-GET       /user/profile
-
-GET       /user/mfa/activate
-POST      /user/mfa/activate/{code}
-POST      /user/mfa/deactivate
-POST      /user/mfa/enable
-POST      /user/mfa/disable
-
-GET       /user/passkey/start
-POST      /user/passkey/complete
-DELETE    /user/passkey
-
-PUT       /logout
-PUT       /logout/forced
-POST      /token/refresh
-
-GET       /device
-POST      /device
-PUT       /device/{deviceKey}
-DELETE    /device/{deviceKey}
-```
+| Method | Path (under `/api/cognito`) | Controller action | Authentication |
+|---|---|---|---|
+| POST | `/register` | `RegisterController@actionRegister` | Public |
+| POST | `/register/verify` | `VerificationController@verify` | Public |
+| POST | `/register/resend-code` | `VerificationController@resend` | Public |
+| POST | `/login` | `LoginController@login` | Public |
+| POST | `/login/srp` | `LoginController@loginSRP` | Public |
+| POST | `/login/challenge` | `LoginController@actionChallenge` | Public |
+| GET | `/login/passkey/challenge` | `WebAuthPasskeyController@challenge` | Public |
+| GET | `/login/passkey/challenge/{challengeName}` | `WebAuthPasskeyController@challenge` | Public |
+| POST | `/login/passkey/challenge` | `WebAuthPasskeyController@challenge` | Public |
+| POST | `/password/forgot` | `ForgotPasswordController@sendResetLinkEmail` | Public |
+| POST | `/password/reset` | `ResetPasswordController@reset` | Public |
+| POST | `/token/revalidate` | `RefreshTokenController@revalidate` | Public |
+| POST | `/user/invite` | `RegisterController@actionInvite` | `aws-cognito` |
+| POST | `/user/changepassword` | `ConfirmPasswordController@confirm` | `aws-cognito` |
+| GET | `/user/profile` | `UserController@actionGetRemoteUser` | `aws-cognito` |
+| GET | `/user/mfa/activate` | `MFAController@activate` | `aws-cognito` |
+| POST | `/user/mfa/activate/{code}` | `MFAController@verify` | `aws-cognito` |
+| POST | `/user/mfa/deactivate` | `MFAController@deactivate` | `aws-cognito` |
+| POST | `/user/mfa/enable` | `MFAController@enable` | `aws-cognito` |
+| POST | `/user/mfa/disable` | `MFAController@disable` | `aws-cognito` |
+| GET | `/user/passkey/start` | `WebAuthPasskeyController@start` | `aws-cognito` |
+| POST | `/user/passkey/complete` | `WebAuthPasskeyController@complete` | `aws-cognito` |
+| DELETE | `/user/passkey` | `WebAuthPasskeyController@delete` | `aws-cognito` |
+| PUT | `/logout` | `LoginController@actionLogout` | `aws-cognito` |
+| PUT | `/logout/forced` | `LoginController@actionLogoutForced` | `aws-cognito` |
+| POST | `/token/refresh` | `RefreshTokenController@refresh` | `aws-cognito` |
+| GET | `/device` | `DeviceController@list` | `aws-cognito` |
+| POST | `/device` | `DeviceController@create` | `aws-cognito` |
+| PUT | `/device/{deviceKey}` | `DeviceController@update` | `aws-cognito` |
+| DELETE | `/device/{deviceKey}` | `DeviceController@delete` | `aws-cognito` |
 
 
 ### *Web Routes*
 
-The web routes are wired to the package controllers and Blade views. The routes below reflect the default web prefix and route definitions. The views can be 
+The web route table identifies the controller action or inline Blade view for each route. The views can be 
 
-```text
-# Default web prefix: /cognito
-# The web prefix is configurable with AWS_COGNITO_WEB_PREFIX.
-
-GET       /register
-POST      /register
-GET       /register/verify
-POST      /register/verify
-GET       /register/resend-code
-POST      /register/resend-code
-
-GET       /password/forgot
-POST      /password/forgot
-GET       /password/reset
-POST      /password/reset
-
-GET       /login
-POST      /login
-POST      /login/srp
-POST      /login/auth-challenge
-GET|POST  /login/token/revalidate
-GET|POST  /login/{step}
-POST      /login/passkey/challenge
-
-# Authenticated routes (aws-cognito middleware)
-GET       /home
-POST      /session/refresh
-POST      /logout
-POST      /logout/forced
-
-GET       /user/changepassword
-POST      /user/changepassword
-GET       /user/invite
-POST      /user/invite
-
-GET       /user/mfa/activate
-POST      /user/mfa/verify
-POST      /user/mfa/deactivate
-POST      /user/mfa/enable
-POST      /user/mfa/disable
-
-POST      /user/passkey/start
-POST      /user/passkey/complete
-DELETE    /user/passkey
-
-GET       /user/device
-POST      /user/device
-PUT       /user/device/{deviceKey}
-DELETE    /user/device
-```
+| Method | Path (under `/cognito`) | Controller action / view | Laravel route name |
+|---|---|---|---|
+| GET | `/register` | Inline view: `cognito::pages.auth.registers.register` | `cognito.form.register` |
+| POST | `/register` | `RegisterController@actionRegister` | `cognito.action.register.submit` |
+| GET | `/register/verify` | Inline view: `cognito::pages.auth.registers.verify` | `cognito.form.register.verify` |
+| POST | `/register/verify` | `VerificationController@verify` | `cognito.action.register.verify` |
+| GET | `/register/resend-code` | Inline view: `cognito::pages.auth.registers.resend` | `cognito.form.register.resend_code` |
+| POST | `/register/resend-code` | `VerificationController@resend` | `cognito.action.register.resend_code` |
+| GET | `/password/forgot` | Inline view: `cognito::pages.auth.passwords.email` | `cognito.form.password.forgot` |
+| POST | `/password/forgot` | `ForgotPasswordController@sendResetLinkEmail` | `cognito.action.password.forgot` |
+| GET | `/password/reset` | Inline view: `cognito::pages.auth.passwords.reset` | `cognito.form.password.reset` |
+| POST | `/password/reset` | `ResetPasswordController@reset` | `cognito.action.password.reset` |
+| GET | `/login` | Inline view: `cognito::pages.auth.login` | `cognito.form.login` |
+| POST | `/login` | `LoginController@login` | `cognito.action.login.submit` |
+| POST | `/login/srp` | `LoginController@loginSRP` | `cognito.action.auth.srp.challenge` |
+| POST | `/login/auth-challenge` | `LoginController@actionChallenge` | `cognito.action.auth.challenge.submit` |
+| GET|POST | `/login/token/revalidate` | `RefreshTokenController@revalidate` | `cognito.action.session.revalidate` |
+| GET|POST | `/login/{step}` | Inline view: `cognito::pages.auth.login` | `cognito.form.login.step` |
+| POST | `/login/passkey/challenge` | `WebAuthPasskeyController@challenge` | `cognito.action.auth.passkey.challenge` |
+| GET | `/home` | Inline view: `cognito::home` | `cognito.home` |
+| POST | `/session/refresh` | `RefreshTokenController@refresh` | `cognito.action.session.refresh` |
+| POST | `/logout` | `LoginController@actionLogout` | `cognito.logout` |
+| POST | `/logout/forced` | `LoginController@actionLogoutForced` | `cognito.logout_forced` |
+| GET | `/user/changepassword` | `ConfirmPasswordController@showConfirmForm` | `cognito.form.change.password` |
+| POST | `/user/changepassword` | `ConfirmPasswordController@confirm` | `cognito.action.change.password` |
+| GET | `/user/invite` | Inline view: `cognito::pages.auth.invite` | `cognito.form.user.invite` |
+| POST | `/user/invite` | `RegisterController@actionInvite` | `cognito.action.invite.submit` |
+| GET | `/user/mfa/activate` | `MFAController@activate` | `cognito.form.user.mfa.activate` |
+| POST | `/user/mfa/verify` | `MFAController@verify` | `cognito.action.user.mfa.activate` |
+| POST | `/user/mfa/deactivate` | `MFAController@deactivate` | `cognito.action.user.mfa.deactivate` |
+| POST | `/user/mfa/enable` | `MFAController@enable` | `cognito.action.mfa.enable` |
+| POST | `/user/mfa/disable` | `MFAController@disable` | `cognito.action.mfa.disable` |
+| POST | `/user/passkey/start` | `WebAuthPasskeyController@start` | `cognito.action.user.passkey.start` |
+| POST | `/user/passkey/complete` | `WebAuthPasskeyController@complete` | `cognito.action.user.passkey.complete` |
+| DELETE | `/user/passkey` | `WebAuthPasskeyController@delete` | `cognito.action.user.passkey.delete` |
+| GET | `/user/device` | `DeviceController@list` | `cognito.form.user.device.list` |
+| POST | `/user/device` | `DeviceController@create` | `cognito.action.user.device.create` |
+| PUT | `/user/device/{deviceKey}` | `DeviceController@update` | `cognito.action.user.device.update` |
+| DELETE | `/user/device` | `DeviceController@delete` | `cognito.action.user.device.delete` |
 
 
 ## Web Views and Components
