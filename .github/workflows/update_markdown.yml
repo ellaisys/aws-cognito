@@ -15,11 +15,30 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      # ---------------------------------------------------------------------
+      # Generate GitHub App token
+      # ---------------------------------------------------------------------
+      - name: Generate GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v1
         with:
+          app-id: ${{ secrets.DOCS_APP_ID }}
+          private-key: ${{ secrets.DOCS_APP_PRIVATE_KEY }}
+          owner: ellaisys
+          repositories: aws-cognito
+
+      # ---------------------------------------------------------------------
+      # Checkout Repository
+      # ---------------------------------------------------------------------
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          token: ${{ steps.app-token.outputs.token }}
           fetch-depth: 0
 
+      # ---------------------------------------------------------------------
+      # Find changed Markdown files
+      # ---------------------------------------------------------------------
       - name: Find changed Markdown files
         id: changed
         shell: bash
@@ -35,6 +54,9 @@ jobs:
             echo 'EOF'
           } >> "$GITHUB_OUTPUT"
 
+      # ---------------------------------------------------------------------
+      # Update metadata for changed Markdown files
+      # ---------------------------------------------------------------------
       - name: Update metadata
         if: steps.changed.outputs.files != ''
         shell: bash
@@ -53,6 +75,9 @@ jobs:
             fi
           done <<< "${{ steps.changed.outputs.files }}"
 
+      # ---------------------------------------------------------------------
+      # Commit and Push changes to the repository
+      # ---------------------------------------------------------------------
       - name: Commit changes
         shell: bash
         run: |
